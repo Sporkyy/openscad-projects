@@ -17,8 +17,9 @@ has() { command -v "$1" >/dev/null 2>&1; }
 
 # Succeed when `CMD --version` reports at least MIN, comparing dotted numbers.
 version_at_least() {
-    local version min=$2 have want
-    version=$("$1" --version 2>/dev/null | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1) || return 1
+    local raw version min=$2 have want
+    raw=$("$1" --version 2>/dev/null | grep -Eo '[0-9]+(\.[0-9]+)+' || true)
+    version=${raw%%$'\n'*}
     [[ -n $version ]] || return 1
     while [[ -n $min ]]; do
         have=${version%%.*}
@@ -53,7 +54,13 @@ require() {
         brew) package=$3 ;;
         port) package=$4 ;;
         pacman) package=$5 ;;
-        *) package=- ;;
+        *)
+            if [[ ${3:--} != - || ${4:--} != - || ${5:--} != - ]]; then
+                package=needed
+            else
+                package=-
+            fi
+            ;;
     esac
     REQ_PACKAGES+=("$package")
 }
