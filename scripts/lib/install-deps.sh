@@ -109,7 +109,7 @@ detect_manager() {
             ;;
     esac
     # Probe the manager's prefix too, so a fresh install is seen without a new shell.
-    if [[ $MANAGER_BIN == */* ]]; then PATH="$PATH:$(dirname "$MANAGER_BIN")"; fi
+    if [[ $MANAGER_BIN == */* ]]; then PATH="$(dirname "$MANAGER_BIN"):$PATH"; fi
 }
 
 listing() {
@@ -171,7 +171,22 @@ install_deps() {
             exit 1
         fi
         case $MANAGER in
-            brew) run_step "$MANAGER_BIN" install "${PACKAGES[@]}" ;;
+            brew)
+                local brew_install=() brew_upgrade=() pkg
+                for pkg in "${PACKAGES[@]}"; do
+                    if "$MANAGER_BIN" list --formula "$pkg" >/dev/null 2>&1; then
+                        brew_upgrade+=("$pkg")
+                    else
+                        brew_install+=("$pkg")
+                    fi
+                done
+                if ((${#brew_install[@]})); then
+                    run_step "$MANAGER_BIN" install "${brew_install[@]}"
+                fi
+                if ((${#brew_upgrade[@]})); then
+                    run_step "$MANAGER_BIN" upgrade "${brew_upgrade[@]}"
+                fi
+                ;;
             port) run_root "$MANAGER_BIN" -N install "${PACKAGES[@]}" ;;
             pacman) run_root "$MANAGER_BIN" -S --needed --noconfirm "${PACKAGES[@]}" ;;
         esac
