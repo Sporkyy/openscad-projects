@@ -87,6 +87,17 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(total, 1)
         self.assertEqual(groups, [])
 
+    def test_flags_overhangs_in_mesh_shifted_below_zero(self):
+        # Bottom face sits at z = -10 and a flat hanging face sits at z = -5
+        bottom = (ZEROED_NORMAL, [(0, 0, -10), (0, 1, -10), (1, 0, -10)])
+        roof = (ZEROED_NORMAL, [(0, 0, -5), (0, 1, -5), (1, 0, -5)])
+
+        _, groups = overhangs.group_facets([bottom, roof])
+
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0][1:3], (-5, -5))
+        self.assertEqual(overhangs.past_limit(groups), groups)
+
 
 class ReadFacetsTests(unittest.TestCase):
     def test_rejects_empty_mesh(self):
@@ -113,6 +124,15 @@ class ReadFacetsTests(unittest.TestCase):
             path = Path(directory) / "truncated.stl"
             write_stl(path, TETRAHEDRON)
             path.write_bytes(path.read_bytes()[:-1])
+
+            with self.assertRaises(overhangs.MeshError):
+                list(overhangs.read_facets(path))
+
+    def test_rejects_mesh_with_trailing_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trailing.stl"
+            write_stl(path, TETRAHEDRON)
+            path.write_bytes(path.read_bytes() + b"\0")
 
             with self.assertRaises(overhangs.MeshError):
                 list(overhangs.read_facets(path))

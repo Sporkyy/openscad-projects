@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+
 # openGrid notes
 
 Reference for building openGrid parts in this repository. It exists because openGrid's dimensions
@@ -304,7 +306,8 @@ Recorded because each one cost a rebuild, and each is easy to re-derive wrongly.
   a `polyhedron` through stacked outlines, the same mesh has none of either at any clearance tried.
   OpenSCAD rounds 2D geometry onto a fixed grid for its 2D operations, which is the likely cause:
   two faces meant to coincide end up a rounding apart.
-- **`scripts/overhangs.py` calls anything at absolute z ≤ 1e-3 the build plate.** A mesh flipped
-  with `rotate([180,0,0])` and not translated back to z = 0 sits at negative z, and every downward
-  facet reads as first layer — so the script reports a clean part that is not. Always translate a
-  flipped mesh back onto the plate before analysing it.
+- **`scripts/overhangs.py` originally called anything at absolute z ≤ 1e-3 the build plate.** A mesh
+  flipped with `rotate([180,0,0])` and not translated back to z = 0 sat at negative z, so every
+  downward facet read as first layer and the script reported a clean part that was not. It now
+  measures the plate plane from the mesh's own minimum z and warns when the bottom does not sit at z
+  = 0; still translate a flipped mesh back onto the plate before printing or archiving it.

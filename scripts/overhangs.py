@@ -84,8 +84,10 @@ def read_facets(path):
     count = struct.unpack("<I", data[80:84])[0]
     if count == 0:
         raise MeshError(f"{path}: mesh contains no facets")
-    if len(data) < 84 + 50 * count:
-        raise MeshError(f"{path}: not a binary STL, or truncated")
+    if len(data) != 84 + 50 * count:
+        raise MeshError(
+            f"{path}: not a binary STL, truncated, or has unexpected trailing bytes"
+        )
     for i in range(count):
         offset = 84 + 50 * i
         normal = struct.unpack("<3f", data[offset : offset + 12])
@@ -121,12 +123,23 @@ def scan(path):
     return group_facets(list(read_facets(path)))
 
 
+def min_z_of(facets):
+    """Lowest z coordinate across all facet vertices, or None if empty."""
+    return min(
+        (vertex[2] for _, vertices in facets for vertex in vertices),
+        default=None,
+    )
+
+
 def group_facets(facets):
     """Group facets by overhang angle and height.
 
     Returns (total facets, groups), each group a (angle, z_min, z_max, count)
     tuple sorted shallowest first
     """
+    facets = list(facets)
+    min_z = min_z_of(facets)
+    plate = (0.0 if min_z is None else min_z) + PLATE
     groups = {}
     total = 0
 
@@ -138,7 +151,7 @@ def group_facets(facets):
         if nz >= 0:  # Facing upward, never an overhang
             continue
         heights = [vertex[2] for vertex in vertices]
-        if max(heights) <= PLATE:  # Sitting on the plate, not hanging over anything
+        if max(heights) <= plate:  # Sitting on the plate, not hanging over anything
             continue
         angle = math.degrees(math.asin(min(1.0, -nz)))
         if angle <= SLACK:  # Vertical, within mesh precision
@@ -274,11 +287,17 @@ def report_closure(closure):
 
 def report(path):
     facets = list(read_facets(path))
+    min_z = min_z_of(facets)
     total, groups = group_facets(facets)
     closure = closure_of(facets)
     steep = past_limit(groups)
 
     print(f"{path}: {total} facets, {sum(g[3] for g in groups)} of them overhanging")
+    if min_z is not None and abs(min_z) > PLATE:
+        print(
+            f"  note: mesh bottom sits at z = {min_z:g} mm rather than z = 0; "
+            "plate check used that height"
+        )
 
     if not groups:
         print("  nothing overhangs — prints without supports in this orientation")

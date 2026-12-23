@@ -11,7 +11,7 @@ import signal
 import subprocess
 import sys
 from dataclasses import dataclass
-from math import cos, radians, sin, tan
+from math import cos, isfinite, radians, sin, tan
 from pathlib import Path
 
 import overhangs
@@ -28,6 +28,7 @@ DEFAULT_PREVIEW_ANGLES = (46, 25)
 # Tilt and azimuth in OpenSCAD camera coordinates. Keep matched variants in the
 # same view, and turn sided parts to show their working faces.
 PREVIEW_ANGLES = {
+    "clamp_snap": (62, 240),
     "foot_with_post": (60, 25),
     "openconnect_cable_saddle": (55, 300),
     "opengrid_adhesive_snap": (52, 29),
@@ -47,6 +48,9 @@ PREVIEW_ANGLES = {
 # OpenSCAD reports both on success; matched as one phrase so an unrelated
 # "NoError" elsewhere in the output can't stand in for the status line
 MANIFOLD_RESULT = re.compile(r"\(manifold\):\s*\n\s*Status:\s*NoError")
+
+# Match OpenSCAD numeric literals so Python-only forms (nan, inf, 1_000) fail
+OPENSCAD_NUMBER = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
 
 
 class BuildError(RuntimeError):
@@ -218,12 +222,19 @@ def warn_about_overhangs(mesh, label):
     """
     try:
         facets = list(overhangs.read_facets(mesh))
+        min_z = overhangs.min_z_of(facets)
         _, groups = overhangs.group_facets(facets)
         closure = overhangs.closure_of(facets)
         steep = overhangs.past_limit(groups)
     except (overhangs.MeshError, OSError) as error:
         print(f"warning: could not check {label} mesh: {error}")
         return False
+
+    if min_z is not None and abs(min_z) > overhangs.PLATE:
+        print(
+            f"warning: {label} bottom sits at z = {min_z:g} mm rather than z = 0; "
+            "plate check used that height"
+        )
 
     if not closure.closed or closure.degenerate_facets:
         print(f"warning: {label} has mesh defects:")
@@ -299,11 +310,7 @@ def valid_parameter_value(kind, value):
     if kind == "boolean":
         return value in ("true", "false")
     if kind == "number":
-        try:
-            float(value)
-        except ValueError:
-            return False
-        return True
+        return bool(OPENSCAD_NUMBER.fullmatch(value)) and isfinite(float(value))
     return True
 
 
@@ -529,7 +536,25 @@ def warn_about_strays(sources):
                 )
 
 
+def check_target_collisions(models):
+    seen = {}
+    for model in models:
+        for artifact in model.artifacts:
+            previous = seen.get(artifact.target)
+            if previous is not None:
+                target = (
+                    artifact.target.relative_to(ROOT)
+                    if artifact.target.is_relative_to(ROOT)
+                    else artifact.target
+                )
+                raise BuildError(
+                    f"Models {previous} and {model.label} would both write {target}"
+                )
+            seen[artifact.target] = model.label
+
+
 def publish_models(models):
+    check_target_collisions(models)
     artifacts = [artifact for model in models for artifact in model.artifacts]
     check_recovery_backups(artifacts)
     backed_up = set()

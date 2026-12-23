@@ -130,6 +130,17 @@ class ParameterSetTests(unittest.TestCase):
         self.assertIn("sets lid to 'yes', which is not a boolean", message)
         self.assertNotIn("7e1", message)
 
+    def test_non_openscad_number_literals_are_rejected(self):
+        for bad in ("nan", "inf", "-inf", "1_000", "1e400"):
+            with (
+                self.subTest(bad=bad),
+                patch.object(build.subprocess, "run", return_value=LISTING),
+                self.assertRaisesRegex(build.BuildError, "not a number"),
+            ):
+                build.check_parameter_sets(
+                    ["openscad"], Path("part.scad"), {"Box": {"width": bad}}
+                )
+
     def test_stages_the_source_then_each_set_by_name(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -453,6 +464,41 @@ class PublishModelsTests(unittest.TestCase):
             self.assertEqual(second_target.read_text(), "old second")
             self.assertFalse(first_backup.exists())
             self.assertFalse(second_backup.exists())
+
+    def test_duplicate_targets_across_models_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shared_target = root / "shared.stl"
+            shared_target.write_text("existing")
+            first_staged = root / "first.tmp.stl"
+            second_staged = root / "second.tmp.stl"
+            first_staged.write_text("first")
+            second_staged.write_text("second")
+            models = [
+                build.StagedModel(
+                    root / "a.scad",
+                    (
+                        build.Artifact(
+                            first_staged, shared_target, root / "a.previous.tmp.stl"
+                        ),
+                    ),
+                    False,
+                ),
+                build.StagedModel(
+                    root / "b.scad",
+                    (
+                        build.Artifact(
+                            second_staged, shared_target, root / "b.previous.tmp.stl"
+                        ),
+                    ),
+                    False,
+                ),
+            ]
+
+            with self.assertRaisesRegex(build.BuildError, "would both write"):
+                build.publish_models(models)
+
+            self.assertEqual(shared_target.read_text(), "existing")
 
 
 if __name__ == "__main__":
