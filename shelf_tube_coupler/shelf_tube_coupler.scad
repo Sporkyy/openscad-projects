@@ -58,6 +58,8 @@ collar_height = 5; // mm
 
 $fn = 100;
 
+/* [Hidden] */
+
 // MARK: Derived
 
 // Tube centre to tube centre: half a tube, the run out to each shelf

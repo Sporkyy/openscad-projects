@@ -106,6 +106,8 @@ notch_ease = 0.6; // mm, along the notch walls at the top face
 
 $fn = 120;
 
+/* [Hidden] */
+
 // MARK: Derived
 
 // The cradle. Radius from the pencil, depth from the radius: one expression

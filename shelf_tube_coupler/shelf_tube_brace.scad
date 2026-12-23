@@ -65,6 +65,8 @@ bed_margin = 6; // mm, at each bed edge for brim and skirt
 
 $fn = 100;
 
+/* [Hidden] */
+
 // MARK: Derived
 
 // Across the gap: half a tube, the run out to each shelf edge, and the gap.

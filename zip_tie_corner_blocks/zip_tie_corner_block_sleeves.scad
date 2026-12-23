@@ -108,6 +108,8 @@ foot_chamfer = 0.6; // mm
 block_pinch = 0.2; // mm, subtracted from the block height for a stretch fit
 lip_lead_in = 0.6; // mm, taper at each side lip's mouth
 
+/* [Hidden] */
+
 // MARK: Derived
 
 slot_w = tie_thickness + tie_clearance;
@@ -176,9 +178,11 @@ assert(pad_thickness < relief_r, "the two sleeves on one block would meet at the
 assert(lip_thickness > 0, "lip_thickness has to be positive");
 assert(lip_reach > 0, "lip_reach has to be positive — without the lips this is a shim, and it will not stay put");
 assert(mouth_clearance > 0, "the end lip has reached the mouth of the block's channel and would cap the tie's exit — reduce lip_reach, or raise bend_radius in both files to stand the channel further off the flats");
-assert(gap > 0, "block_pinch has closed the channel — it cannot be more negative than the block is tall");
+assert(gap > 0, "block_pinch has closed the channel; it must be smaller than the block height");
 assert(block_pinch >= 0, "a negative block_pinch is slack, and slack is what the side lips are there to remove — leave it at 0 for a slip fit");
+assert(slot_w > 0 && slot_h > 0 && outer_wall > 0, "Block dimensions must leave a positive channel and outer wall");
 assert(sleeve_length > 0, "the corner relief has eaten the whole inner face — lengthen leg_length or reduce corner_relief_d, in both files");
+assert(lip_lead_in >= 0, "lip_lead_in cannot be negative");
 assert(lip_lead_in < lip_thickness, "the lead-in has tapered the side lips to nothing — reduce lip_lead_in");
 assert(lip_lead_in < lip_reach, "the lead-in is deeper than the lips are long — reduce lip_lead_in");
 

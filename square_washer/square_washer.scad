@@ -17,6 +17,8 @@ thickness = 2; // mm
 
 $fn = 128;
 
+/* [Hidden] */
+
 // MARK: Derived
 
 // Narrowest material between the bore and any of the four straight edges.

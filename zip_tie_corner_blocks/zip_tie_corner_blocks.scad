@@ -100,7 +100,11 @@ foot_chamfer = 0.6; // mm, clears an elephant foot
 
 $fn = 120;
 
+/* [Hidden] */
+
 // MARK: Derived
+
+eps = 0.01;
 
 slot_w = tie_thickness + tie_clearance; // Channel across the strap's thickness, radially
 slot_h = tie_width + tie_clearance; // Channel across the strap's width, vertically
@@ -180,7 +184,11 @@ assert(bend_radius >= min_bend_radius, "bend_radius is tighter than the corner c
 assert(straight_run > 0, "leg_length stops short of the tangent point, so the channel would open mid-bend and aim the tie across the flat instead of along it — lengthen leg_length or reduce bend_radius");
 assert(contact_length > 0, "the corner relief has eaten the whole bearing face — lengthen leg_length or reduce corner_relief_d");
 assert(corner_web > 0, "corner_web has to be positive — the tie pulls against it");
+assert(outer_wall > 0, "outer_wall must be positive");
+assert(deck > 0, "deck must be positive");
+assert(corner_relief_d >= 0, "corner_relief_d cannot be negative");
 assert(slot_w > 0 && slot_h > 0, "tie_clearance has closed the channel — it cannot be more negative than the tie is thick");
+assert(foot_chamfer >= 0, "foot_chamfer cannot be negative");
 assert(foot_chamfer < face_offset, "the foot chamfer has reached the channel — reduce foot_chamfer, or raise bend_radius to stand the channel further off the flats");
 assert(foot_chamfer < deck, "the foot chamfer has reached the channel floor — reduce foot_chamfer or add deck");
 assert(relief_r < leg_thickness, "the corner relief is wider than the block is thick — reduce corner_relief_d");
@@ -275,14 +283,15 @@ module channel_3d() {
 // Chamfer along the bottom edge of one inner face. Its run and rise are the
 // same expression, so it is 45 deg whatever foot_chamfer is set to
 module foot_chamfer_3d() {
-  translate([0, leg_length + 1, 0])
-    rotate([90, 0, 0])
-      linear_extrude(leg_length + 1)
-        polygon([
-          [0, 0],
-          [-foot_chamfer, 0],
-          [0, foot_chamfer]
-        ]);
+  if (foot_chamfer > 0)
+    translate([0, leg_length + 1, 0])
+      rotate([90, 0, 0])
+        linear_extrude(leg_length + 1)
+          polygon([
+            [eps, -eps],
+            [-foot_chamfer - eps, -eps],
+            [eps, foot_chamfer + eps]
+          ]);
 }
 
 module zip_tie_corner_block() {

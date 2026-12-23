@@ -64,7 +64,11 @@ lead_in = 0.6; // mm, funnel at the bore mouth
 
 $fn = 100;
 
+/* [Hidden] */
+
 // MARK: Derived
+
+eps = 0.01;
 
 bore_d = dowel_d + dowel_clearance;
 cap_d = dowel_d + 2 * wall_meat;
@@ -111,6 +115,8 @@ assert(wall_meat > 0, "wall_meat has to be positive — there is no cap without 
 assert(penetration_depth > 0, "penetration_depth has to be positive — the dowel has to go somewhere");
 assert(bore_d > 0, "dowel_clearance has closed the bore — it cannot be more negative than the dowel is wide");
 assert(rim_face > 0, "the mouth has no rim left — reduce chamfer or lead_in, or add wall_meat");
+assert(chamfer >= 0, "chamfer cannot be negative");
+assert(lead_in >= 0, "lead_in cannot be negative");
 assert(chamfer < cap_length / 2, "the two outer chamfers have met in the middle — reduce chamfer");
 assert(lead_in < penetration_depth, "the lead-in funnel is deeper than the bore — reduce lead_in");
 assert(!screw_hole || screw_head_d > screw_shank_d, "screw_head_d is no wider than screw_shank_d — that screw has no head to countersink");
@@ -124,15 +130,18 @@ assert(!screw_hole || end_face_ring > 0, "the countersink has run off the end fa
 // out from the axis, y is height up from the closed end
 module cap_body() {
   r = cap_d / 2;
-  rotate_extrude()
-    polygon([
-      [0, 0],
-      [r - chamfer, 0],
-      [r, chamfer],
-      [r, cap_length - chamfer],
-      [r - chamfer, cap_length],
-      [0, cap_length],
-    ]);
+  if (chamfer == 0)
+    cylinder(d = cap_d, h = cap_length);
+  else
+    rotate_extrude()
+      polygon([
+        [0, 0],
+        [r - chamfer, 0],
+        [r, chamfer],
+        [r, cap_length - chamfer],
+        [r - chamfer, cap_length],
+        [0, cap_length],
+      ]);
 }
 
 module dowel_endcap() {
@@ -145,13 +154,15 @@ module dowel_endcap() {
 
     // Funnel at the mouth, so the dowel starts square instead of
     // catching on the rim
-    translate([0, 0, cap_length - lead_in])
-      cylinder(d1 = bore_d, d2 = bore_d + 2 * lead_in, h = lead_in);
+    if (lead_in > 0)
+      translate([0, 0, cap_length - lead_in])
+        cylinder(d1 = bore_d, d2 = bore_d + 2 * (lead_in + eps), h = lead_in + eps);
 
     if (screw_hole) {
       // Clearance hole for the shank, from the plate up through the end
       // wall and into the bore
-      cylinder(d = screw_shank_hole_d, h = wall_meat + 1);
+      translate([0, 0, -1])
+        cylinder(d = screw_shank_hole_d, h = wall_meat + 2);
 
       // Countersink, so a flat head finishes flush with the end face. The
       // cone's radial change equals its height, so it stays at 45 deg to

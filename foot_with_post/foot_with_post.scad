@@ -73,12 +73,14 @@ post_interference = 0.2; // mm, added to socket_d for a squeeze fit
 foot_chamfer = 1.5; // mm, on the bottom rim
 post_chamfer = 1; // mm, lead-in on the post's top rim
 
-// Buries the post's base in the foot so the union has no shared face
-post_overlap = 0.01; // mm
-
 $fn = 100;
 
+/* [Hidden] */
+
 // MARK: Derived
+
+// Buries the post's base in the foot so the union has no shared face
+post_overlap = 0.01; // mm
 
 post_d = socket_d + post_interference;
 total_height = foot_h + post_h;
@@ -111,7 +113,9 @@ assert(post_h > 0, "post_h has to be positive — there is nothing holding the f
 assert(post_d > 0, "post_interference has closed the post — it cannot be more negative than the socket is wide");
 assert(shoulder > 0, "the foot is no wider than the post — widen foot_d, or this is just a plug");
 assert(foot_contact_d > 0, "the bottom chamfer has eaten the whole contact patch — reduce foot_chamfer or widen foot_d");
+assert(foot_chamfer >= 0, "foot_chamfer cannot be negative");
 assert(foot_chamfer < foot_h, "the bottom chamfer is taller than the foot — reduce foot_chamfer or raise foot_h");
+assert(post_chamfer >= 0, "post_chamfer cannot be negative");
 assert(2 * post_chamfer < post_d, "the top chamfer has closed the post to a point — reduce post_chamfer");
 assert(post_overlap > 0 && post_overlap < foot_h, "post_overlap has to be a sliver, and it has to fit inside the foot");
 assert(post_chamfer < post_h, "the lead-in is longer than the post — reduce post_chamfer or raise post_h");
@@ -125,14 +129,17 @@ assert(seat_gap > 0, "the post is longer than the socket is deep — it bottoms 
 // says
 module foot_body() {
   r = foot_d / 2;
-  rotate_extrude()
-    polygon([
-      [0, 0],
-      [r - foot_chamfer, 0],
-      [r, foot_chamfer],
-      [r, foot_h],
-      [0, foot_h],
-    ]);
+  if (foot_chamfer == 0)
+    cylinder(d = foot_d, h = foot_h);
+  else
+    rotate_extrude()
+      polygon([
+        [0, 0],
+        [r - foot_chamfer, 0],
+        [r, foot_chamfer],
+        [r, foot_h],
+        [0, foot_h],
+      ]);
 }
 
 // The post: a narrower cylinder stacked on the foot, its top rim broken the
@@ -142,14 +149,17 @@ module foot_body() {
 module post_body() {
   r = post_d / 2;
   translate([0, 0, foot_h - post_overlap])
-    rotate_extrude()
-      polygon([
-        [0, 0],
-        [r, 0],
-        [r, post_h + post_overlap - post_chamfer],
-        [r - post_chamfer, post_h + post_overlap],
-        [0, post_h + post_overlap],
-      ]);
+    if (post_chamfer == 0)
+      cylinder(d = post_d, h = post_h + post_overlap);
+    else
+      rotate_extrude()
+        polygon([
+          [0, 0],
+          [r, 0],
+          [r, post_h + post_overlap - post_chamfer],
+          [r - post_chamfer, post_h + post_overlap],
+          [0, post_h + post_overlap],
+        ]);
 }
 
 module foot_with_post() {

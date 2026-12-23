@@ -29,6 +29,8 @@ floor_thickness = 1; // mm
 
 $fn = 128;
 
+/* [Hidden] */
+
 // MARK: Derived
 
 outer_diameter = adhesive_disc_diameter + 2 * adhesive_margin;

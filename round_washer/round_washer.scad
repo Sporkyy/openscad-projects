@@ -18,6 +18,8 @@ thickness = 6; // mm
 edge_chamfer = 0.5; // mm, 45 deg on both outer edges; 0 disables
 $fn = 128;
 
+/* [Hidden] */
+
 // MARK: Derived
 
 radial_width = (outer_diameter - inner_diameter) / 2;

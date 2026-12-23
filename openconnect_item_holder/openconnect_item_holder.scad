@@ -226,9 +226,12 @@ assert(width_clearance >= 0 && depth_clearance >= 0);
 assert(pocket_height > floor_thickness, "rim_drop leaves no pocket");
 assert(wall_thickness >= 1.2 && floor_thickness >= 1.2, "Walls under 1.2 mm are three lines or fewer");
 assert(corner_material >= 1.2, "corner_radius thins the outside corners below 1.2 mm");
+assert(corner_radius >= 0 && 2 * corner_radius < body_width && 2 * corner_radius < body_depth, "corner_radius must be non-negative and fit inside the body");
 assert(slot_columns >= 1 && slot_rows >= 1, "Back is too small for a single openConnect slot");
 assert(track_end < front_split && front_split < ramp_top - flange_chamfer, "Front of the slot is no longer a plain run");
+assert(!bottom_opening || bottom_opening_radius >= 0, "bottom_opening_radius cannot be negative");
 assert(!bottom_opening || (bottom_lip > 0 && 2 * bottom_lip < min(inner_width, inner_depth) - 2 * bottom_opening_radius), "bottom_lip leaves no hole");
+assert(!front_opening || front_opening_radius >= 0, "front_opening_radius cannot be negative");
 assert(!front_opening || (front_side_lip > 0 && 2 * front_side_lip < inner_width - 2 * front_opening_radius), "front_side_lip leaves no opening");
 assert(!front_opening || (front_lip_height > 0 && front_lip_height < pocket_height - front_opening_radius), "front_lip_height leaves no opening");
 assert(!front_opening || (front_rim_radius >= 0 && front_rim_radius <= front_side_lip && front_rim_radius <= pocket_height - front_lip_height - front_opening_radius), "front_rim_radius overruns the strip beside the opening");
@@ -523,13 +526,17 @@ module front_cut() {
     rotate([-90, 0, 0])
       linear_extrude(wall_thickness + 2 * eps)
         mirror([0, 1, 0])
-          hull() {
-            for(x = [-w / 2 + r, w / 2 - r])
-              translate([x, z0 + r])
-                circle(r = r);
-            translate([-w / 2, z0 + r])
-              square([w, body_height - z0 - r + eps]);
-          }
+          if (r > 0)
+            hull() {
+              for(x = [-w / 2 + r, w / 2 - r])
+                translate([x, z0 + r])
+                  circle(r = r);
+              translate([-w / 2, z0 + r])
+                square([w, body_height - z0 - r + eps]);
+            }
+          else
+            translate([-w / 2, z0])
+              square([w, body_height - z0 + eps]);
   if (front_rim_radius > 0)
     for(side = [-1, 1])
       round_corner([side * w / 2, body_height], [side, -1], front_rim_radius, front_wall_z0, front_wall_z1, "y");
