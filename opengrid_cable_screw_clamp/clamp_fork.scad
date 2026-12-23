@@ -137,14 +137,17 @@ module cable_cut() {
 }
 
 // Dovetail section with equal depth and flare on each side
+// Keep the top edge buried at y = eps so the bed chamfer leaves the neck unnotched
 module shoe_section(inset) {
-  offset(delta = -inset)
-    polygon([
-      [-shoe_half_width, eps],
-      [-shoe_half_width - shoe_depth, -shoe_depth],
-      [shoe_half_width + shoe_depth, -shoe_depth],
-      [shoe_half_width, eps],
-    ]);
+  u_top = shoe_half_width - eps - inset * sqrt(2);
+  v_bot = -shoe_depth + inset;
+  u_bot = shoe_half_width - v_bot - inset * sqrt(2);
+  polygon([
+    [-u_top, eps],
+    [-u_bot, v_bot],
+    [u_bot, v_bot],
+    [u_top, eps],
+  ]);
 }
 
 module shoe() {
@@ -153,8 +156,8 @@ module shoe() {
       hull() {
         linear_extrude(height = eps)
           shoe_section(shoe_bed_chamfer);
-        translate([0, 0, shoe_bed_chamfer + eps])
-          linear_extrude(height = shoe_end_x - bed_x - shoe_bed_chamfer - eps)
+        translate([0, 0, shoe_bed_chamfer])
+          linear_extrude(height = shoe_end_x - bed_x - shoe_bed_chamfer)
             shoe_section(0);
       }
 }

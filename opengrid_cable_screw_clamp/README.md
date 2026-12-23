@@ -17,7 +17,7 @@ out. The collar sits on the face of the tile and leaves the standard snap arms f
 ## Assembly
 
 1. Slide the fork's dovetail into the open end of the snap socket until it stops.
-2. Fit an M3 × 14 mm flat-head screw through the floor of the cable slot into the snap's printed
+2. Fit an M3 × 16 mm flat-head screw through the floor of the cable slot into the snap's printed
    pilot. Check that its head is at or below the cable seat and its tip is below the back of the
    snap.
 3. Press the assembled snap into a [Full openGrid tile](../OPENGRID.md#full-snap-profile). Lay the

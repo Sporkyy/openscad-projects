@@ -27,7 +27,7 @@ shoe_end_x = 8;
 screw_x = 1.5;
 
 // Collar at the tile face
-lip_thickness = 5.2;
+lip_thickness = 8.6;
 lip_overhang = 0.8;
 lip_bevel = 0.4;
 
@@ -70,12 +70,12 @@ octagon_x = half_flat - snap_corner_chamfer; // Where a chamfer meets a flat
 // Axis to a chamfer face, where an ear stands
 chamfer_face = (half_flat + octagon_x) / sqrt(2);
 
-ear_base_width = snap_corner_chamfer * sqrt(2); // Ear width at the chamfer face
-ear_tip_width = ear_base_width - 2 * ear_reach; // 45 deg taper on each side
 ear_taper = ear_height - ear_tip_height; // Vertical run of the 45 deg underside
 
 // Nub top and bottom close in as it reaches out, so its tip is shorter
 nub_tip_height = nub_height - 2 * nub_reach / tan(nub_face_angle);
+nub_root = 0.1; // Buries the nub root inside the arm wall
+nub_root_height = nub_height + 2 * nub_root / tan(nub_face_angle);
 
 // Lateral run of a nub side per unit of reach
 nub_side_slope = (nub_base_width - nub_tip_width) / 2 / nub_reach;
@@ -107,11 +107,13 @@ pilot_land = lip_thickness + snap_thickness - socket_roof_z;
 $fa = 1;
 $fs = 0.25;
 eps = 0.01;
+nub_over_height = nub_tip_height - 2 * eps / tan(nub_face_angle);
 
 // MARK: Checks
 
 assert(slide_clearance > 0 && slide_clearance <= 0.5, "Keep the socket clearance within the pilot margin");
 assert(pilot_d >= 2.4 && pilot_d < 3, "Use a printed M3 pilot");
+assert(socket_roof_z < lip_thickness, "Socket roof rises into the snap body; thicken lip_thickness or reduce slide_clearance");
 assert(pilot_land >= 3, "Leave at least 3 mm of plastic above the socket for the screw");
 assert(socket_half_wide < half_flat - slot_wall - slot_width, "Socket reaches the snap arms");
 assert(shoe_end_x < half_flat - slot_wall - slot_width, "Blind end reaches the far snap arm");
@@ -137,19 +139,46 @@ echo(str("Pilot land: ", pilot_land, " mm"));
 
 // Collar on the plate, with the snap and relief slots facing up
 
-// Octagon with flats at distance f and corner faces at distance c
+// Octagon vertices with flats at distance f and corner faces at distance c
+function octagon_points(f, c) =
+  let (v = sqrt(2) * c - f)
+    [
+      [f, v],
+      [v, f],
+      [-v, f],
+      [-f, v],
+      [-f, -v],
+      [-v, -f],
+      [v, -f],
+      [f, -v]
+    ];
+
 module octagon(f, c) {
-  v = sqrt(2) * c - f;
-  polygon([
-    [f, v],
-    [v, f],
-    [-v, f],
-    [-f, v],
-    [-f, -v],
-    [-v, -f],
-    [v, -f],
-    [f, -v],
-  ]);
+  polygon(octagon_points(f, c));
+}
+
+// One solid lofted through anticlockwise outlines along z, leaving no shared
+// plane between the body and corner ears for the boolean to seam
+module stack(outlines, zs) {
+  n = len(outlines[0]);
+  m = len(outlines);
+  polyhedron(points = [
+    for (k = [0:m - 1], p = outlines[k])
+      [p[0], p[1], zs[k]]
+  ], faces = concat([
+    [
+      for (i = [0:n - 1])
+        i
+    ]
+  ], [
+    [
+      for (i = [n - 1:-1:0])
+        (m - 1) * n + i
+    ]
+  ], [
+    for (k = [0:m - 2], i = [0:n - 1])
+      [k * n + i, (k + 1) * n + i, (k + 1) * n + (i + 1) % n, k * n + (i + 1) % n]
+  ]));
 }
 
 // Lip outline with rounded corners, shrunk by inset for the chamfers
@@ -166,8 +195,8 @@ module lip() {
   hull() {
     linear_extrude(height = eps)
       lip_outline(bed_chamfer);
-    translate([0, 0, bed_chamfer + eps])
-      linear_extrude(height = lip_thickness - lip_bevel - bed_chamfer - eps)
+    translate([0, 0, bed_chamfer])
+      linear_extrude(height = lip_thickness - lip_bevel - bed_chamfer)
         lip_outline(0);
     translate([0, 0, lip_thickness - eps])
       linear_extrude(height = eps)
@@ -175,27 +204,17 @@ module lip() {
   }
 }
 
-// Snap body extending below the front face to overlap the collar
-module body() {
-  translate([0, 0, -eps])
-    linear_extrude(height = snap_thickness + eps)
-      octagon(half_flat, chamfer_face);
-}
-
-// One corner ear off the +y chamfer face, tip on the lip, tapering away upward
-module corner_ear() {
-  hull() {
-    translate([-ear_base_width / 2, chamfer_face - eps, -eps])
-      cube([ear_base_width, eps, ear_height + eps]);
-    translate([-ear_tip_width / 2, chamfer_face + ear_reach - eps, -eps])
-      cube([ear_tip_width, eps, ear_tip_height + eps]);
-  }
+// Snap body and corner ears as one polyhedron, sunk eps into the collar
+module snap_body() {
+  body_outline = octagon_points(half_flat, chamfer_face);
+  ear_outline = octagon_points(half_flat, chamfer_face + ear_reach);
+  stack([ear_outline, ear_outline, body_outline, body_outline], [-eps, ear_tip_height, ear_height, snap_thickness]);
 }
 
 // Half a nub's plan outline on the +y face, buried root round to mid tip
 function nub_half_outline() =
   concat([
-    [nub_base_width / 2, half_flat - eps]
+    [nub_base_width / 2 + nub_side_slope * nub_root, half_flat - nub_root]
   ], [
     for (i = [0:16])
       let (a = nub_arc_sweep * (1 - i / 16))
@@ -203,7 +222,7 @@ function nub_half_outline() =
   ]);
 
 // Plan outline crossed with a wedge closing top and bottom at nub_face_angle,
-// so tip rounding and face angle stay independent
+// extended inward by nub_root and outward by eps to avoid coplanar faces
 module nub() {
   intersection() {
     translate([0, 0, -eps])
@@ -212,12 +231,14 @@ module nub() {
           for (i = [len(nub_half_outline()) - 1:-1:0])
             [-nub_half_outline()[i][0], nub_half_outline()[i][1]]
         ]));
-    hull() {
-      translate([-snap_across_flats, half_flat - 0.5, nub_centre_z - nub_height / 2])
-        cube([2 * snap_across_flats, 0.5, nub_height]);
-      translate([-snap_across_flats, half_flat + nub_reach - eps, nub_centre_z - nub_tip_height / 2])
-        cube([2 * snap_across_flats, eps, nub_tip_height]);
-    }
+    rotate([90, 0, 90])
+      linear_extrude(height = 2 * snap_across_flats, center = true)
+        polygon([
+          [half_flat - nub_root, nub_centre_z - nub_root_height / 2],
+          [half_flat + nub_reach + eps, nub_centre_z - nub_over_height / 2],
+          [half_flat + nub_reach + eps, nub_centre_z + nub_over_height / 2],
+          [half_flat - nub_root, nub_centre_z + nub_root_height / 2],
+        ]);
   }
 }
 
@@ -251,10 +272,7 @@ module face_groove() {
 module snap() {
   difference() {
     union() {
-      body();
-      for(a = [45:90:315])
-        rotate([0, 0, a])
-          corner_ear();
+      snap_body();
       for(a = [0:90:270])
         rotate([0, 0, a])
           nub();
