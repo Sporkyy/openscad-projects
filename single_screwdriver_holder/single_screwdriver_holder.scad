@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: CC-BY-4.0
+// SPDX-FileCopyrightText: 2026 Todd Sayre
 // Example dimensions only: measure your screwdriver and hanger before printing.
 // Print as modelled, socket up and mounting slot down. All dimensions are mm.
 
@@ -35,7 +36,10 @@ bottom_thickness = 4; // mm
 rear_lip = 3; // mm
 hanger_engagement = 18; // mm, slot depth at its lowest roof edge
 roof_meat = 4; // mm
+corner_radius = 2; // mm, rounds the vertical outside edges
 $fn = 128;
+
+/* [Hidden] */
 
 // MARK: Derived
 
@@ -57,6 +61,7 @@ eps = 0.02;
 assert(shaft_d > 0 && handle_d > 0 && hanger_thickness > 0 && hanger_height > 0);
 assert(diameter_clearance >= 0 && hanger_clearance >= 0 && wall_clearance >= 0);
 assert(handle_depth > 0 && wall >= 3 && bottom_thickness >= 3 && rear_lip >= 3 && roof_meat >= 3);
+assert(corner_radius >= 0 && corner_radius <= rear_lip && corner_radius <= wall, "corner_radius must fit inside the rear lip and outer wall");
 assert(hanger_engagement > 0 && hanger_engagement <= hanger_height, "Mount engagement must fit the strip height");
 assert(rear_lip + wall_clearance <= hanger_wall_gap, "Rear lip does not fit behind hanger");
 assert(minimum_seat >= 2 && handle_bore_d - middle_bore_d >= 2 * minimum_seat, "Leave a shoulder beneath the handle");
@@ -82,9 +87,19 @@ module mounting_channel() {
         ]);
 }
 
-difference() {
+module body() {
   translate([-body_w / 2, 0, 0])
-    cube([body_w, body_d, body_h]);
+    linear_extrude(body_h)
+      if (corner_radius > 0)
+        offset(r = corner_radius)
+          offset(delta = -corner_radius)
+            square([body_w, body_d]);
+      else
+        square([body_w, body_d]);
+}
+
+difference() {
+  body();
   mounting_channel();
   translate([0, bore_y, -eps])
     cylinder(d = shaft_bore_d, h = body_h + 2 * eps);

@@ -19,10 +19,8 @@ rotation. Capture depends on the actual handle shape.
 
 ## Measure and tune
 
-**All shipped measurements are examples, not measured Wall Control dimensions.** Defaults describe
-an 8 mm shaft, 32 mm handle, and 14 mm bolster projecting 10 mm below the handle. The hanger
-examples are 2 mm thick, 40 mm tall, with 8 mm clear behind it. Measure your hardware before
-printing a fitted version. All dimensions are millimetres.
+**All shipped measurements are examples, not measured Wall Control dimensions.** Measure your
+hardware before printing a fitted version. All dimensions are millimetres.
 
 | Input              | Where to measure                                                                                                 | Caliper |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------- | ------- |
@@ -40,25 +38,28 @@ out. The handle must have a shoulder wide enough to bear on the remaining seat. 
 tapered handles may seat at a different height and require a shallower `handle_depth` or a different
 diameter. Check the actual seating before relying on the holder.
 
-`handle_depth` defaults to 12 mm. `diameter_clearance` adds 0.6 mm to each bore diameter and to the
-front slot width, giving an 8.6 mm slot throughout. It is total diametral clearance, not clearance
-per side. The shaft must enter with the handle and any bolster above the holder; with the default
-bolster, allow roughly 22 mm of upward travel from the seated position before moving the screwdriver
-forward. Also leave room for your hand and the handle above.
+`handle_depth` sets how much of the handle sits inside the upper pocket. `diameter_clearance` adds
+total diametral clearance to each bore diameter and to the front slot width (not per side). The
+shaft must enter with the handle and any bolster above the holder, so allow upward travel equal to
+`handle_depth` plus the bolster pocket depth (if enabled) before moving the screwdriver forward.
+Also leave room for your hand and the handle above.
 
 The rear mounting channel is open at the bottom and both sides. Its width is
 `hanger_thickness + hanger_clearance`; its lowest roof edge is `hanger_engagement` above the bottom.
-A 3 mm rear lip fits behind the strip. The sloped roof contacts the strip's top edge rather than
-bearing across its whole thickness. This is a gravity-mounted slip fit: it can slide along the strip
-and lift off. It has no sideways lock or anti-lift latch. Check that removing the screwdriver does
-not lift the holder with it.
+`rear_lip` fits behind the strip. The sloped roof contacts the strip's top edge rather than bearing
+across its whole thickness. This is a gravity-mounted slip fit: it can slide along the strip and
+lift off. It has no sideways lock or anti-lift latch. Check that removing the screwdriver does not
+lift the holder with it.
+
+`corner_radius` rounds the four vertical outside corners without hanging; assertions keep it within
+`rear_lip` and `wall` so the mounting channel opens onto flat sides. Set it to `0` for sharp
+corners.
 
 The block width and depth follow the handle bore, wall thickness, and mounting channel. Height is
 the larger of the socket stack and the height needed for the mounting channel plus `roof_meat`. If
 the mount requires extra height, material grows beneath the socket stack; the handle pocket stays
-its requested depth. Defaults produce a 42.6 × 48.1 × 26.5 mm block. Assertions guard the handle
-shoulder, back clearance, wall thicknesses, and pocket depths. Echoes report the resulting
-dimensions and openings.
+its requested depth. Assertions guard the handle shoulder, back clearance, wall thicknesses, corner
+radius, and pocket depths. Echoes report the resulting dimensions and openings.
 
 ## Printing
 
