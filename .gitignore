@@ -23,3 +23,7 @@ __pycache__/
 
 # Pinned Markdown tooling (package.json)
 node_modules/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/

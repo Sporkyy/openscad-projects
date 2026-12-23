@@ -6,17 +6,21 @@ SHELL := /bin/sh
 VENV := .venv
 PY := $(VENV)/bin/python
 
-# Build from Homebrew's python@3.14 rather than from whatever `python3` the PATH
-# offers — macOS ships its own interpreter, and a shim wins the PATH often
-# enough that an unpinned `python3 -m venv` is how you end up debugging a 3.9
-# traceback. Probed in the order the sibling repos use: Apple Silicon Homebrew,
-# Intel Homebrew, then MacPorts. `brew install python@3.14` if none of them is
-# there.
+# Build from Python 3.14 rather than whatever `python3` the PATH offers: macOS
+# ships an older system interpreter and shims can win PATH. Probed in order:
+# Apple Silicon Homebrew, Intel Homebrew, MacPorts, and /usr/bin/python3.14; on
+# Linux (such as Arch), fall back to /usr/bin/python3 if it is 3.14 or newer.
 PYTHON_CANDIDATES := \
 	/opt/homebrew/opt/python@3.14/bin/python3.14 \
 	/usr/local/opt/python@3.14/bin/python3.14 \
-	/opt/local/bin/python3.14
-BREW_PYTHON := $(firstword $(wildcard $(PYTHON_CANDIDATES)))
+	/opt/local/bin/python3.14 \
+	/usr/bin/python3.14
+PYTHON_BIN := $(firstword $(wildcard $(PYTHON_CANDIDATES)))
+ifeq ($(PYTHON_BIN),)
+ifeq ($(shell uname -s),Linux)
+PYTHON_BIN := $(shell /usr/bin/python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 14) else 1)' 2>/dev/null && echo /usr/bin/python3)
+endif
+endif
 
 .DEFAULT_GOAL := install
 
@@ -57,12 +61,13 @@ venv: $(PY)
 # does; `install` on its own is safe to re-run, and re-running it is how an
 # edited requirements file reaches the venv
 $(PY):
-	@test -n "$(BREW_PYTHON)" || { \
+	@test -n "$(PYTHON_BIN)" || { \
 		echo "No Python 3.14 found. Tried:"; \
 		echo "  $(PYTHON_CANDIDATES)"; \
-		echo "Install one: brew install python@3.14"; \
+		echo "  /usr/bin/python3 (Linux only, >= 3.14)"; \
+		echo "Install one: brew install python@3.14 (macOS) or pacman -S python (Arch)"; \
 		exit 1; }
-	$(BREW_PYTHON) -m venv $(VENV)
+	$(PYTHON_BIN) -m venv $(VENV)
 	$(PY) -m pip install --upgrade pip
 
 install: venv
