@@ -7,27 +7,26 @@
 [View or download STL](round_washer.stl) · [OpenSCAD source](round_washer.scad)
 
 A flat round washer with a concentric through bore. Set its **inner diameter (ID)**, **outer
-diameter (OD)**, and **thickness** directly. All dimensions are in millimetres. The supplied 6.5 mm
-ID, 50.8 mm (2 in) OD, and 6 mm thickness are a starting geometry for shelf-support spacers across
-approximately 25.4 mm (1 in) wall-panel grooves. The 6.5 mm bore provides nominal clearance for a
-6.35 mm (¼ in) screw; verify the printed fit. These are trial dimensions, not a standard washer size
-or a structural load rating.
+diameter (OD)**, and **thickness** directly. All dimensions are in millimetres. When used as a
+shelf-support spacer across approximately 25.4 mm (1 in) wall-panel grooves with a 6.35 mm (¼ in)
+screw, verify the printed fit. The values in the source are trial dimensions, not a standard washer
+size or a structural load rating.
 
 ## Dimensions and measuring
 
 Measure an existing washer with calipers, or choose the finished dimensions for your application.
 
-| Parameter        | Meaning                               | Default | Measure                         | Caliper |
-| ---------------- | ------------------------------------- | ------- | ------------------------------- | ------- |
-| `inner_diameter` | Inner diameter of the through bore    | 6.5 mm  | Inside jaws at the bore opening | 6 in    |
-| `outer_diameter` | Outer diameter of the washer          | 50.8 mm | Outside jaws across the rim     | 6 in    |
-| `thickness`      | Axial distance between the flat faces | 6 mm    | Outside jaws on the two faces   | 6 in    |
+| Parameter        | Meaning                               | Measure                         | Caliper |
+| ---------------- | ------------------------------------- | ------------------------------- | ------- |
+| `inner_diameter` | Inner diameter of the through bore    | Inside jaws at the bore opening | 6 in    |
+| `outer_diameter` | Outer diameter of the washer          | Outside jaws across the rim     | 6 in    |
+| `thickness`      | Axial distance between the flat faces | Outside jaws on the two faces   | 6 in    |
 
 The inner diameter and thickness must be positive, and the outer diameter must exceed the inner
 diameter. Assertions reject values that would close the bore or remove the washer. The source echoes
-all three dimensions and the derived radial width of material around the bore:
-`(outer_diameter - inner_diameter) / 2`, which is 22.15 mm with the defaults. It also echoes the
-outer chamfer size and flat bearing diameter, which is 49.8 mm with the defaults.
+all three dimensions and the derived radial width of material around the bore,
+`(outer_diameter - inner_diameter) / 2`. It also echoes the outer chamfer size and flat bearing
+diameter, `outer_diameter - 2 * edge_chamfer`.
 
 ## Tuning
 
@@ -37,15 +36,15 @@ clearance your printer and material need. Increase the inner diameter if a trial
 enough radial width around the bore for your application and enough thickness for your chosen layer
 height.
 
-`edge_chamfer` defaults to 0.5 mm on both outer edges. Its radial run and axial rise use the same
-value, keeping the bevel at 45° for every setting. This small edge break improves handling and
-appearance while retaining broad, flat bearing faces. The bore stays straight, without a
-countersink. Set `edge_chamfer = 0` for square outer edges. Assertions require a nonnegative chamfer
-smaller than the radial width and less than half the thickness, preserving flat bearing faces and a
-straight section of outer wall.
+`edge_chamfer` bevels both outer edges. Its radial run and axial rise use the same value, keeping
+the bevel at 45° for every setting. This small edge break improves handling and appearance while
+retaining broad, flat bearing faces. The bore stays straight, without a countersink. Set
+`edge_chamfer = 0` for square outer edges. Assertions require a nonnegative chamfer smaller than the
+radial width and less than half the thickness, preserving flat bearing faces and a straight section
+of outer wall.
 
-`$fn` controls the circular resolution and ships at 128 segments. Outer diameter includes the
-bevelled rim; the flat bearing diameter is `outer_diameter - 2 * edge_chamfer`.
+`$fn` controls the circular resolution. Outer diameter includes the bevelled rim; the flat bearing
+diameter is `outer_diameter - 2 * edge_chamfer`.
 
 ## Printing
 

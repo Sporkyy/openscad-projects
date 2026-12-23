@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+
 # AGENTS.md
 
 OpenSCAD source for 3D-printable parts. Each project has its own directory, holding a `.scad` file

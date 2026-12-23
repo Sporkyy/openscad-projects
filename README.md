@@ -191,8 +191,8 @@ notch cut clean through the middle is what makes the pencil possible to pick up 
 [source](round_washer/round_washer.scad)
 
 A flat round washer with a concentric through bore. Set the inner diameter, outer diameter, and
-thickness directly, with small 45° outer edge bevels. The 2-inch OD, 6 mm thick defaults are a
-shelf-spacer starting point; fit, load capacity, and long-term creep remain untested.
+thickness directly, with small 45° outer edge bevels. Fit, load capacity, and long-term creep remain
+untested.
 
 ### Shelf tube coupler and brace
 
@@ -346,9 +346,10 @@ reasoning, and [LICENSES/](LICENSES/) for the full texts.
 Those examples are inclusive rather than exhaustive. A per-file SPDX identifier controls whenever
 one is present.
 
-The openGrid snap profile in [opengrid_magnet_snap](opengrid_magnet_snap/) and
-[opengrid_adhesive_snap](opengrid_adhesive_snap/) is not original to this repository. It derives
-from openGrid by David D ([opengrid.world](https://www.opengrid.world)) by way of
+The openGrid snap profile in [opengrid_magnet_snap](opengrid_magnet_snap/),
+[opengrid_adhesive_snap](opengrid_adhesive_snap/), and
+[opengrid_cable_screw_clamp](opengrid_cable_screw_clamp/) is not original to this repository. It
+derives from openGrid by David D ([opengrid.world](https://www.opengrid.world)) by way of
 [mitufy's openGrid projects](https://github.com/mitufy/opengrid-projects), both CC BY 4.0 — the same
 licence going out as coming in. Attribution and the statement of modification in each file header
 are licence conditions rather than courtesies.

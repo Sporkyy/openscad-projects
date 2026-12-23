@@ -18,23 +18,23 @@ remain untested with actual hardware. See [openGrid notes](../OPENGRID.md) for t
 
 ## Measurements and tuning
 
-| Measured parameter       | Default | Measure                               | Caliper |
-| ------------------------ | ------- | ------------------------------------- | ------- |
-| `adhesive_disc_diameter` | 30 mm   | Outside jaws across the adhesive disc | 6 in    |
-| `screw_diameter`         | 3.5 mm  | Outside jaws over the screw threads   | 6 in    |
+| Measured parameter       | Measure                               | Caliper |
+| ------------------------ | ------------------------------------- | ------- |
+| `adhesive_disc_diameter` | Outside jaws across the adhesive disc | 6 in    |
+| `screw_diameter`         | Outside jaws over the screw threads   | 6 in    |
 
-| Tuning parameter  | Default | Meaning                                                      |
-| ----------------- | ------- | ------------------------------------------------------------ |
-| `adhesive_margin` | 1 mm    | Extra printed radius beyond the adhesive on each side        |
-| `bore_diameter`   | 2.8 mm  | Nominal pilot diameter; no automatic fit allowance           |
-| `bore_depth`      | 6 mm    | Distance from the open face to the flat bore floor           |
-| `floor_thickness` | 1 mm    | Solid plastic below the bore; values below 1 mm are rejected |
-| `$fn`             | 128     | Circular resolution                                          |
+| Tuning parameter  | Meaning                                                      |
+| ----------------- | ------------------------------------------------------------ |
+| `adhesive_margin` | Extra printed radius beyond the adhesive on each side        |
+| `bore_diameter`   | Nominal pilot diameter; no automatic fit allowance           |
+| `bore_depth`      | Distance from the open face to the flat bore floor           |
+| `floor_thickness` | Solid plastic below the bore; values below 1 mm are rejected |
+| `$fn`             | Circular resolution                                          |
 
-The outside diameter is `adhesive_disc_diameter + 2 * adhesive_margin`: **32 mm** with the defaults.
-Total thickness is `bore_depth + floor_thickness`: **7 mm** with the defaults. Increasing bore depth
-increases total thickness rather than thinning the floor. The source echoes these derived values,
-the pilot dimensions, floor thickness, and radial material remaining outside the screw threads.
+The outside diameter is `adhesive_disc_diameter + 2 * adhesive_margin`, and total thickness is
+`bore_depth + floor_thickness`. Increasing bore depth increases total thickness rather than thinning
+the floor. The source echoes these derived values, the pilot dimensions, floor thickness, and radial
+material remaining outside the screw threads.
 
 Assertions reject nonpositive adhesive diameter, margin, bore diameter, or bore depth; a pilot
 diameter at least as large as the screw; an outside diameter no larger than the screw; and a floor

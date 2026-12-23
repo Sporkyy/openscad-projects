@@ -7,8 +7,8 @@
 [View or download STL](square_washer.stl) · [OpenSCAD source](square_washer.scad)
 
 A flat square washer with a centred round through bore. Set its **inner diameter (ID)**, **side
-length**, and **thickness** directly. All dimensions are in millimetres. The supplied 6.5 mm ID, 20
-mm side length, and 2 mm thickness are example dimensions, not a standard washer size.
+length**, and **thickness** directly. All dimensions are in millimetres. The values in the source
+are example dimensions, not a standard washer size.
 
 This is the square exterior counterpart to the [round washer](../round_washer/README.md). The bore
 stays round, and a single side length sets both exterior dimensions.
@@ -17,17 +17,17 @@ stays round, and a single side length sets both exterior dimensions.
 
 Measure an existing washer with calipers, or choose the finished dimensions for your application.
 
-| Parameter        | Meaning                                  | Default | Measure                                     | Caliper |
-| ---------------- | ---------------------------------------- | ------- | ------------------------------------------- | ------- |
-| `inner_diameter` | Inner diameter of the round through bore | 6.5 mm  | Inside jaws at the bore opening             | 6 in    |
-| `side_length`    | Side length of the square exterior       | 20 mm   | Outside jaws across opposite straight edges | 6 in    |
-| `thickness`      | Axial distance between the flat faces    | 2 mm    | Outside jaws on the two faces               | 6 in    |
+| Parameter        | Meaning                                  | Measure                                     | Caliper |
+| ---------------- | ---------------------------------------- | ------------------------------------------- | ------- |
+| `inner_diameter` | Inner diameter of the round through bore | Inside jaws at the bore opening             | 6 in    |
+| `side_length`    | Side length of the square exterior       | Outside jaws across opposite straight edges | 6 in    |
+| `thickness`      | Axial distance between the flat faces    | Outside jaws on the two faces               | 6 in    |
 
 Measure the square across opposite straight edges. The inner diameter and thickness must be
 positive, and the side length must exceed the inner diameter. Assertions reject values that would
 close the bore or break it out through the sides. The source echoes all three dimensions and the
-derived minimum width of material between the bore and a straight exterior edge:
-`(side_length - inner_diameter) / 2`, which is 6.75 mm with the defaults.
+derived minimum width of material between the bore and a straight exterior edge,
+`(side_length - inner_diameter) / 2`.
 
 ## Tuning
 
@@ -37,8 +37,8 @@ clearance your printer and material need. Increase the inner diameter if a trial
 enough material between the bore and the exterior edges for your application and enough thickness
 for your chosen layer height.
 
-`$fn` controls the bore's circular resolution and ships at 128 segments. The exterior has four
-straight sides and sharp corners. Both faces are flat, with no chamfers or countersinks.
+`$fn` controls the bore's circular resolution. The exterior has four straight sides and sharp
+corners. Both faces are flat, with no chamfers or countersinks.
 
 ## Printing
 

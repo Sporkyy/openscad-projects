@@ -93,8 +93,11 @@ switching devices means picking a name rather than retyping numbers:
   side-by-side connectors. It has a cord plugged into the bottom at each side, so its 20 mm cord
   slot leaves room to work both through.
 - **Apple TV (2026)** ([STL](openconnect_item_holder_apple_tv_2026.stl),
-  [preview](openconnect_item_holder_apple_tv_2026.png)). Same lips, clearances and cord slot as the
-  extender above.
+  [preview](openconnect_item_holder_apple_tv_2026.png)). Uses a 5 mm bottom lip with a standard
+  non-flared back, 1 mm depth clearance, and a 20 mm cord slot.
+- **UGREEN HDMI KVM Clicker** ([STL](openconnect_item_holder_ugreen_hdmi_kvm_clicker.stl),
+  [preview](openconnect_item_holder_ugreen_hdmi_kvm_clicker.png)). Flared back for two side-by-side
+  connectors, with a 6 mm cord slot and a taller front lip.
 
 In the OpenSCAD app, open the source and pick a set from the dropdown at the top of the Customizer
 panel. The JSON has to sit beside the source with the same name for the app to find it. From the
