@@ -132,6 +132,8 @@ through_hole_d = 3; // mm, clears an M3
 
 // MARK: openGrid Interface
 
+/* [Hidden] */
+
 // Reproduced from mitufy's generator, for a 28 mm pitch board
 snap_thickness = 6.8; // Full snap: a regular board's thickness, half a Heavy one's
 snap_across_flats = 24.8; // Body width across its flat faces
@@ -168,13 +170,13 @@ octagon_x = half_flat - snap_corner_chamfer; // Where a chamfer meets a flat
 // Distance from the axis out to a chamfer face, which is where an ear stands
 chamfer_face = (half_flat + octagon_x) / sqrt(2);
 
-ear_base_width = snap_corner_chamfer * sqrt(2); // Ear width at the chamfer face
-ear_tip_width = ear_base_width - 2 * ear_reach; // 45 deg taper on each side
 ear_taper = ear_height - ear_tip_height; // Vertical run of the 45 deg underside
 
 // A nub's top and bottom close in as it reaches out, so its tip is shorter
 // than its base
 nub_tip_height = nub_height - 2 * nub_reach / tan(nub_face_angle);
+nub_root = 0.1; // Buries the nub root inside the arm wall
+nub_root_height = nub_height + 2 * nub_root / tan(nub_face_angle);
 
 // How fast a nub's sides close in, as lateral run per unit of reach
 nub_side_slope = (nub_base_width - nub_tip_width) / 2 / nub_reach;
@@ -197,6 +199,7 @@ bore_floor = snap_thickness - bore_depth; // Material left under the magnet
 $fa = 1;
 $fs = 0.25;
 eps = 0.01;
+nub_over_height = nub_tip_height - 2 * eps / tan(nub_face_angle);
 
 // MARK: Checks
 
@@ -227,46 +230,64 @@ echo(str("Through hole: ", through_hole ? str(through_hole_d, " mm dia") : "none
 // Modeled in its print orientation: front face on the plate at z = 0, working
 // face and its magnet bore facing up
 
-module body() {
-  linear_extrude(height = snap_thickness)
-    polygon([
-      [half_flat, octagon_x],
-      [octagon_x, half_flat],
-      [-octagon_x, half_flat],
-      [-half_flat, octagon_x],
-      [-half_flat, -octagon_x],
-      [-octagon_x, -half_flat],
-      [octagon_x, -half_flat],
-      [half_flat, -octagon_x],
-    ]);
+// Octagon vertices with flats at distance f and corner faces at distance c
+function octagon_points(f, c) =
+  let (v = sqrt(2) * c - f)
+    [
+      [f, v],
+      [v, f],
+      [-v, f],
+      [-f, v],
+      [-f, -v],
+      [-v, -f],
+      [v, -f],
+      [f, -v]
+    ];
+
+// One solid lofted through anticlockwise outlines along z, leaving no shared
+// plane between the body and corner ears for the boolean to seam
+module stack(outlines, zs) {
+  n = len(outlines[0]);
+  m = len(outlines);
+  polyhedron(points = [
+    for (k = [0:m - 1], p = outlines[k])
+      [p[0], p[1], zs[k]]
+  ], faces = concat([
+    [
+      for (i = [0:n - 1])
+        i
+    ]
+  ], [
+    [
+      for (i = [n - 1:-1:0])
+        (m - 1) * n + i
+    ]
+  ], [
+    for (k = [0:m - 2], i = [0:n - 1])
+      [k * n + i, (k + 1) * n + i, (k + 1) * n + (i + 1) % n, k * n + (i + 1) % n]
+  ]));
 }
 
-// One corner ear, standing off the +y chamfer face. Its full-reach tip is the
-// face on the plate and it tapers away going up, so it cannot overhang
-module corner_ear() {
-  hull() {
-    translate([-ear_base_width / 2, chamfer_face - eps, 0])
-      cube([ear_base_width, eps, ear_height]);
-    translate([-ear_tip_width / 2, chamfer_face + ear_reach - eps, 0])
-      cube([ear_tip_width, eps, ear_tip_height]);
-  }
+// Snap body and corner ears as one polyhedron, front face on the plate
+module snap_body() {
+  body_outline = octagon_points(half_flat, chamfer_face);
+  ear_outline = octagon_points(half_flat, chamfer_face + ear_reach);
+  stack([ear_outline, ear_outline, body_outline, body_outline], [0, ear_tip_height, ear_height, snap_thickness]);
 }
 
 // Half the plan outline of a nub on the +y face, from the buried root round to
 // the middle of the tip. Points are [x, y] with y absolute
 function nub_half_outline() =
   concat([
-    [nub_base_width / 2, half_flat - eps]
+    [nub_base_width / 2 + nub_side_slope * nub_root, half_flat - nub_root]
   ], [
     for (i = [0:16])
       let (a = nub_arc_sweep * (1 - i / 16))
         [nub_arc_x + nub_tip_radius * sin(a), half_flat + nub_arc_reach + nub_tip_radius * cos(a)]
   ]);
 
-// The nub is the plan outline crossed with a wedge that closes the nub's top
-// and bottom in at nub_face_angle as it reaches out. Building it as an
-// intersection keeps the two independent: the outline owns the tip rounding,
-// the wedge owns the face angle, and neither can distort the other
+// Plan outline crossed with a wedge closing top and bottom at nub_face_angle,
+// extended inward by nub_root and outward by eps to avoid coplanar faces
 module nub() {
   intersection() {
     translate([0, 0, -eps])
@@ -275,17 +296,19 @@ module nub() {
           for (i = [len(nub_half_outline()) - 1:-1:0])
             [-nub_half_outline()[i][0], nub_half_outline()[i][1]]
         ]));
-    hull() {
-      translate([-snap_across_flats, half_flat - 0.5, nub_centre_z - nub_height / 2])
-        cube([2 * snap_across_flats, 0.5, nub_height]);
-      translate([-snap_across_flats, half_flat + nub_reach - eps, nub_centre_z - nub_tip_height / 2])
-        cube([2 * snap_across_flats, eps, nub_tip_height]);
-    }
+    rotate([90, 0, 90])
+      linear_extrude(height = 2 * snap_across_flats, center = true)
+        polygon([
+          [half_flat - nub_root, nub_centre_z - nub_root_height / 2],
+          [half_flat + nub_reach + eps, nub_centre_z - nub_over_height / 2],
+          [half_flat + nub_reach + eps, nub_centre_z + nub_over_height / 2],
+          [half_flat - nub_root, nub_centre_z + nub_root_height / 2],
+        ]);
   }
 }
 
 // The slot that frees one arm to flex. It stops short of the front face and runs
-// out through the front face, so it has no roof to bridge
+// out through the back face, so it has no roof to bridge
 module relief_slot() {
   translate([0, half_flat - slot_wall - slot_width / 2, slot_offset_to_front])
     hull() {
@@ -325,10 +348,7 @@ module face_groove() {
 module magnet_snap() {
   difference() {
     union() {
-      body();
-      for(a = [45:90:315])
-        rotate([0, 0, a])
-          corner_ear();
+      snap_body();
       for(a = [0:90:270])
         rotate([0, 0, a])
           nub();

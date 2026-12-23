@@ -99,6 +99,8 @@ fillet = 3; // mm, where the lug meets the ring
 
 $fn = 100;
 
+/* [Hidden] */
+
 // MARK: Derived
 
 hole_r = tube_od / 2 + hole_clearance / 2;
@@ -143,7 +145,6 @@ tie_in_lug = PI * bend_radius + 2 * straight_run;
 min_tie_loop = tie_in_lug + mouth_spacing;
 
 mouth_over = 1; // Overshoot past the lug's outer face, so the mouths cut through cleanly
-seam = 0.02; // Overlap where each straight leg meets the bend
 
 // Channel cross section, drawn in the plane it is swept along: x runs across
 // the strap's thickness, y is up. Square where the tie sits, gabled above it so
@@ -206,42 +207,75 @@ module body_2d() {
     }
 }
 
-// One straight leg of the channel, running out towards the wall. The rotation
-// maps the profile's x across the lug and its y up, and sweeps along +x
-module channel_leg_3d() {
-  translate([bend_x - seam, bend_radius, deck])
-    rotate([90, 0, 90])
-      linear_extrude(lug_x + mouth_over - bend_x + seam)
-        polygon(channel_profile);
-}
-
-// The half turn that joins the two legs, tangent to both where it meets them
-module channel_bend_3d() {
-  translate([bend_x, 0, deck])
-    rotate([0, 0, 90])
-      rotate_extrude(angle = 180)
-        translate([bend_radius, 0])
-          polygon(channel_profile);
-}
-
+// Continuous U-channel (both legs and the 180 deg bend) swept as one exact
+// polyhedron, with no seam overlap and exact float64 match at island_width / 2
 module channel_3d() {
-  for(s = [-1, 1])
-    mirror([0, (s + 1) / 2, 0])
-      channel_leg_3d();
-
-  channel_bend_3d();
+  n = max(16, ceil($fn / 2));
+  stations = concat([
+    [lug_x + mouth_over, bend_radius, 0, 1]
+  ], [
+    for (i = [0:n])
+      let (a = 90 + 180 * i / n)
+        [bend_x + bend_radius * cos(a), bend_radius * sin(a), cos(a), sin(a)]
+  ], [
+    [lug_x + mouth_over, -bend_radius, 0, -1]
+  ]);
+  m = len(stations);
+  points = [
+    for (s = stations, p = channel_profile)
+      [s[0] + p[0] * s[2], s[1] + p[0] * s[3], deck + p[1]]
+  ];
+  end = (m - 1) * 5;
+  faces = concat([
+    [0, 4, 3, 2, 1]
+  ], [
+    for (k = [0:m - 2], i = [0:4])
+      let (j = (i + 1) % 5, a = k * 5 + i, b = k * 5 + j, c = (k + 1) * 5 + j, d = (k + 1) * 5 + i)
+        each [
+          [a, b, c],
+          [a, c, d]
+        ]
+  ], [
+    [end, end + 1, end + 2, end + 3, end + 4]
+  ]);
+  polyhedron(points = points, faces = faces, convexity = 4);
 }
 
-// Rounding on one of the island's tip corners, cut the full height so the tip
-// reads as one shape. The tie's legs bear here when the wall fixture sits close
-// enough in for them to converge
+// Rounding on one of the island's tip corners, built as an exact polyhedron so
+// its tangent edge shares island_width / 2 with the channel wall cleanly
 module tip_round_quarter_3d() {
-  translate([lug_x - corner_round, island_width / 2 - corner_round, -1])
-    linear_extrude(collar_height + 2)
-      difference() {
-        square(corner_round);
-        circle(r = corner_round);
-      }
+  n = max(8, ceil($fn / 4));
+  cx = lug_x - corner_round;
+  cy = island_width / 2 - corner_round;
+  outline = concat([
+    [lug_x + mouth_over, cy],
+    [lug_x + mouth_over, island_width / 2]
+  ], [
+    for (i = [0:n])
+      let (a = 90 * (1 - i / n))
+        [cx + corner_round * cos(a), cy + corner_round * sin(a)]
+  ]);
+  m = len(outline);
+  polyhedron(points = concat([
+    for (p = outline)
+      [p[0], p[1], -1]
+  ], [
+    for (p = outline)
+      [p[0], p[1], collar_height + 1]
+  ]), faces = concat([
+    [
+      for (i = [0:m - 1])
+        i
+    ]
+  ], [
+    [
+      for (i = [m - 1:-1:0])
+        m + i
+    ]
+  ], [
+    for (i = [0:m - 1])
+      [i, m + i, m + (i + 1) % m, (i + 1) % m]
+  ]));
 }
 
 module shelf_tube_anchor() {
