@@ -107,6 +107,22 @@ class ParameterSetTests(unittest.TestCase):
             with self.assertRaisesRegex(build.BuildError, "quoted strings"):
                 build.read_parameter_sets(source)
 
+    def test_duplicate_json_keys_are_rejected_before_validation(self):
+        for document, key in (
+            ('{"parameterSets": {}, "parameterSets": {}}', "parameterSets"),
+            (
+                '{"parameterSets": {"Box": {"width": "70"}, "Box": {"width": "80"}}}',
+                "Box",
+            ),
+            ('{"parameterSets": {"Box": {"width": "70", "width": "80"}}}', "width"),
+        ):
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as directory:
+                source = self.part(Path(directory), document)
+                with self.assertRaisesRegex(
+                    build.BuildError, f"part.json.*duplicate.*{key}"
+                ):
+                    build.read_parameter_sets(source)
+
     def test_sets_that_would_share_files_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             source = self.part(
@@ -131,7 +147,7 @@ class ParameterSetTests(unittest.TestCase):
         self.assertNotIn("7e1", message)
 
     def test_non_openscad_number_literals_are_rejected(self):
-        for bad in ("nan", "inf", "-inf", "1_000", "1e400"):
+        for bad in ("nan", "inf", "-inf", "1_000", "1e400", "８０", "1.２", "1e２"):
             with (
                 self.subTest(bad=bad),
                 patch.object(build.subprocess, "run", return_value=LISTING),

@@ -67,6 +67,9 @@ dropdown, and `-p part/part.json -P "Set name"` renders one from the command lin
 - A set holds only the values that differ between devices; the rest come from the source.
 - Write values as quoted strings and indent four spaces, the way the app saves the file, so a save
   from the Customizer does not rewrite every line.
+- Use ASCII digits for numbers and unique keys within each JSON object. OpenSCAD selects the first
+  set with a given name, while Python normally keeps the last. `build.py` rejects duplicate keys
+  before validating the sets.
 - A misspelled `-P` name renders the source's own values with no warning; check an echoed value. So
   does a misspelled parameter inside a set, and a value that does not parse (such as `"abc"` for a
   number, `"1"` for a boolean, or non-OpenSCAD numeric forms like `"nan"`, `"inf"`, and `"1_000"`).

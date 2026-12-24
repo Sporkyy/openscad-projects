@@ -50,7 +50,9 @@ PREVIEW_ANGLES = {
 MANIFOLD_RESULT = re.compile(r"\(manifold\):\s*\n\s*Status:\s*NoError")
 
 # Match OpenSCAD numeric literals so Python-only forms (nan, inf, 1_000) fail
-OPENSCAD_NUMBER = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
+OPENSCAD_NUMBER = re.compile(
+    r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$", re.ASCII
+)
 
 
 class BuildError(RuntimeError):
@@ -274,8 +276,20 @@ def read_parameter_sets(source):
     path = source.with_suffix(".json")
     if not path.exists():
         return {}
+
+    # OpenSCAD selects the first duplicate set while json.loads keeps the last
+    def unique_keys(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise BuildError(f"{path.name}: duplicate JSON key {key!r}")
+            obj[key] = value
+        return obj
+
     try:
-        document = json.loads(path.read_text(encoding="utf-8"))
+        document = json.loads(
+            path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys
+        )
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise BuildError(
             f"Could not read parameter sets {path.name}: {error}"
