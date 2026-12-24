@@ -66,9 +66,8 @@
 //   the wall fixture and into its own head. The head does not
 //   fit through the channel and is not meant to — let it sit
 //   out by the fixture.
-// - The lug reaches lug_reach past the ring towards the wall,
-//   so the post needs at least that much clear or the lug
-//   lands on the wall instead of the tie.
+// - Allow for the ring and the collar's radial play when
+//   checking the gap from the post to the wall
 // - Slips over the post from the end, so the shelf above has
 //   to come off to fit one. Rests on the shelf below.
 // ============================================================
@@ -131,6 +130,8 @@ bend_x = collar_r + bend_radius + slot_w / 2;
 
 lug_x = bend_x + straight_run; // Outer face of the lug, where both mouths open
 lug_reach = lug_x - collar_r; // How far the lug stands off the ring, towards the wall
+post_to_wall = lug_x - tube_od / 2;
+post_to_wall_with_play = post_to_wall + max(0, hole_clearance / 2);
 lug_half = bend_radius + slot_w / 2 + outer_wall;
 lug_width = 2 * lug_half; // How far the lug reaches along the ring
 
@@ -163,6 +164,8 @@ channel_profile = [
 echo(str("collar = ", 2 * collar_r, " mm across the ring by ", collar_height, " mm tall, ", 2 * hole_r, " mm bore"));
 echo(str("overall = ", overall_length, " x ", 2 * collar_r, " x ", collar_height, " mm"));
 echo(str("lug reaches past the ring towards the wall by = ", lug_reach, " mm"));
+echo(str("post to wall, centred = ", post_to_wall, " mm"));
+echo(str("post to wall, allowing for play = ", post_to_wall_with_play, " mm"));
 echo(str("lug along the ring = ", lug_width, " mm"));
 echo(str("channel = ", slot_w, " mm across the strap by ", slot_h, " mm tall"));
 echo(str("island between the legs = ", island_width, " mm"));

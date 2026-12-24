@@ -41,9 +41,8 @@ The two tie measurements are the same ones the corner blocks want, and they are 
 the plain strap well away from the head, and the thickness across the ratchet teeth rather than
 between them.
 
-The wall is never measured. Nothing in the part knows how far away it is or what is screwed into it.
-The render echoes the loop the tie needs to come straight back on itself at the two mouths, and the
-reach out to the fixture and back is added on top of that.
+The wall gap is a fit check. It does not change the model. The render echoes the loop the tie needs
+to come straight back on itself at the two mouths. Add the reach out to the fixture and back.
 
 **Deciding.** `bend_radius` is the knob the lug is built around, and it sets three things at once:
 how gently the tie turns, how far apart the two mouths sit, and how far the lug stands off the ring.
@@ -61,9 +60,12 @@ rounds the island's tip as well as the lug's outboard corners, because the tie's
 that tip when the wall fixture sits close in. `tie_clearance` opens both channel dimensions together
 and ships loose, at 0.6 mm, because the tie has to be threaded round a half turn by hand.
 
-The echoed `lug_reach` is worth reading before printing: the lug stands that far past the ring
-towards the wall, and the post needs at least that much clear or the lug lands on the wall instead
-of the tie.
+Before printing, measure the clear gap from the outside of the post to the nearest obstruction
+towards the wall at the height of the anchor. Leave more than the echoed
+`post to wall, allowing for play` so the lug stays clear even if the collar shifts towards the wall.
+The centred figure includes the ring wall and half the bore clearance. The allowance for play adds
+the other half. Using `lug_reach` alone misses the distance from the post to the outside of the
+ring.
 
 **Printing.** PETG, PLA or ASA, no supports. Print as modelled, collar axis vertical: the bore then
 comes out round and slides onto the post, and the layers run across the lug so the tie's pull sits

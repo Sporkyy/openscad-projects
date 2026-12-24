@@ -74,6 +74,10 @@ Both scripts have tests in `tests/`, run with `.venv/bin/python -m unittest disc
 the repository root. The test files put `scripts/` on `sys.path` themselves, so no `PYTHONPATH` is
 needed.
 
+Run `.venv/bin/python tests/render_models.py` separately for geometry regressions. It launches
+OpenSCAD, writes temporary STLs and checks their geometry and mesh quality. Follow the
+[macOS launch rules](rendering.md#launching-openscad-on-macos) for this command too.
+
 ## Asserting limits
 
 If a parameter can drive a feature past the 45° limit, or a large value can eat the bed adhesion out
