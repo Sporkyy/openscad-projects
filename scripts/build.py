@@ -496,7 +496,7 @@ def stage_model(openscad, source, parameter_set=None):
             f"PNG export for {label}",
         )
         overhanging = warn_about_overhangs(stl_artifact.staged, label)
-    except Exception:
+    except BaseException:
         clean_staged_artifacts(artifacts)
         raise
 
@@ -572,7 +572,7 @@ def publish_models(models):
     artifacts = [artifact for model in models for artifact in model.artifacts]
     check_recovery_backups(artifacts)
     backed_up = set()
-    published = []
+    attempted = []
     preserve_backups = False
 
     try:
@@ -581,13 +581,18 @@ def publish_models(models):
                 shutil.copy2(artifact.target, artifact.backup)
                 backed_up.add(artifact.target)
 
+        # Keep originals recoverable even if a second interrupt stops rollback
+        preserve_backups = True
         for artifact in artifacts:
+            # A signal can arrive after the rename but before replace returns
+            attempted.append(artifact)
             artifact.staged.replace(artifact.target)
-            published.append(artifact)
-    except OSError as error:
+    except BaseException as error:
         rollback_errors = []
-        for artifact in reversed(published):
+        for artifact in reversed(attempted):
             try:
+                if artifact.staged.exists():
+                    continue
                 if artifact.target in backed_up:
                     artifact.backup.replace(artifact.target)
                 else:
@@ -596,12 +601,16 @@ def publish_models(models):
                 rollback_errors.append(str(rollback_error))
 
         if rollback_errors:
-            preserve_backups = True
             details = "; ".join(rollback_errors)
             raise BuildError(
                 f"Could not publish artifacts: {error}. Rollback also failed: {details}"
             ) from error
-        raise BuildError(f"Could not publish artifacts: {error}") from error
+        preserve_backups = False
+        if isinstance(error, OSError):
+            raise BuildError(f"Could not publish artifacts: {error}") from error
+        raise
+    else:
+        preserve_backups = False
     finally:
         for artifact in artifacts:
             artifact.staged.unlink(missing_ok=True)

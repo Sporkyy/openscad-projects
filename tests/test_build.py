@@ -375,6 +375,79 @@ class RecoveryTests(unittest.TestCase):
 
 
 class PublishModelsTests(unittest.TestCase):
+    def test_interrupted_replace_restores_the_pair(self):
+        for index in (0, 1):
+            for after in (False, True):
+                for has_preview in (False, True):
+                    with self.subTest(
+                        index=index, after=after, has_preview=has_preview
+                    ):
+                        self.check_interrupted_replace(index, after, has_preview)
+
+    def check_interrupted_replace(self, index, after, has_preview):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        source = Path(temp.name) / "part.scad"
+        artifacts = build.model_artifacts(source)
+        artifacts[0].target.write_text("original")
+        if has_preview:
+            artifacts[1].target.write_text("preview")
+        for artifact in artifacts:
+            artifact.staged.write_text("new")
+        replace = Path.replace
+
+        staged = artifacts[index].staged
+
+        def interrupt(path, target):
+            if path == staged and not after:
+                raise KeyboardInterrupt
+            result = replace(path, target)
+            if path == staged:
+                raise KeyboardInterrupt
+            return result
+
+        model = build.StagedModel(source, artifacts, False)
+        with (
+            patch.object(Path, "replace", interrupt),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            build.publish_models([model])
+
+        self.assertEqual(artifacts[0].target.read_text(), "original")
+        if has_preview:
+            self.assertEqual(artifacts[1].target.read_text(), "preview")
+        else:
+            self.assertFalse(artifacts[1].target.exists())
+        for artifact in artifacts:
+            self.assertFalse(artifact.backup.exists())
+            self.assertFalse(artifact.staged.exists())
+
+    def test_interrupt_during_rollback_leaves_recovery_backup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "part.scad"
+            artifacts = build.model_artifacts(source)
+            first, second = artifacts
+            first.target.write_text("original")
+            first.staged.write_text("new")
+            second.staged.write_text("new")
+            replace = Path.replace
+
+            def interrupt(path, target):
+                if path in (second.staged, first.backup):
+                    raise KeyboardInterrupt
+                return replace(path, target)
+
+            model = build.StagedModel(source, artifacts, False)
+            with (
+                patch.object(Path, "replace", interrupt),
+                self.assertRaises(KeyboardInterrupt),
+            ):
+                build.publish_models([model])
+
+            self.assertEqual(first.backup.read_text(), "original")
+            with self.assertRaisesRegex(build.BuildError, "recovery backup"):
+                build.publish_models([model])
+
     def test_failed_rollback_preserves_backup_for_the_next_build(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "part.scad"

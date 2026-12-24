@@ -72,8 +72,11 @@ inspect the preview, and commit them with every source change. Never edit either
 hand.
 
 The build must report `manifold` and `Status: NoError` before replacing tracked artifacts. It
-exports binary STL files and consistent fixed-view catalog previews. A failed build must leave the
-last known-good artifacts intact.
+exports binary STL files and consistent fixed-view catalog previews. If publication fails or you
+press Ctrl+C during publication, the build rolls back the replacements. If recovery itself fails or
+gets interrupted, the next build stops at any remaining `.<name>.previous.tmp.stl` or
+`.<name>.previous.tmp.png` backup. Check the affected files and restore the originals or move the
+backups to a safe location before rebuilding.
 
 ## The manifold gate and PolySet parts
 
