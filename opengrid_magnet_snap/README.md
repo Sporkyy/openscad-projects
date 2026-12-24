@@ -117,7 +117,9 @@ the slot, and that material is the root the arm hinges on: a 45° gable halves i
 single 0.42 mm perimeter, and a ramp across the slot consumes it outright and opens a slit to the
 front face. The snap fit lives in that hinge and a 0.6 mm bridge does not, so the hinge wins. This
 is the one part in this repository that trips the overhang check on purpose, and `scripts/build.py`
-will keep naming it.
+will keep naming it. See
+[docs/overhangs.md](../docs/overhangs.md#temporary-exception-front-face-opengrid-magnet-snap) for
+the approved exception.
 
 **If either variant would do the job, print the back one.** It has no flat roof anywhere.
 

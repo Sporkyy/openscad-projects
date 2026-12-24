@@ -35,7 +35,7 @@ symlink on the verified installation:
 Let each CLI process finish normally and inspect its exit status and output. These commands do not
 need a separate GUI quit command. A geometry export must report `manifold` and `Status: NoError`;
 inspect the generated preview and read the mesh warnings as described in
-[AGENTS.md](AGENTS.md#rendering).
+[AGENTS.md](AGENTS.md#rendering) and [docs/rendering.md](docs/rendering.md).
 
 ## Why the sandbox causes trouble
 

@@ -27,7 +27,7 @@ that reason — the span is unreachable, so the number that came back was a gap.
 
 ## Where the documentation lives
 
-Three levels, chosen by how long a fact outlives the thing it describes.
+Four levels, chosen by how long a fact outlives the thing it describes.
 
 - **This file is a catalogue.** One card per project: what it is, and links to its mesh and source.
   It stays scannable as parts accumulate.
@@ -40,6 +40,10 @@ Three levels, chosen by how long a fact outlives the thing it describes.
   the assumptions that looked right and were not. **[OPENSCAD.md](OPENSCAD.md)** covers launching
   OpenSCAD on macOS — why a sandboxed launch crashes in Qt's startup, how to tell that from a
   geometry failure, and what the build helper prints when it happens.
+- **`docs/` holds repository workflow and tooling guides** linked from [AGENTS.md](AGENTS.md):
+  [rendering and formatting](docs/rendering.md), [overhangs and mesh checks](docs/overhangs.md),
+  [design conventions](docs/design-conventions.md), [Python and Markdown tooling](docs/tooling.md),
+  and [documentation and licensing](docs/documentation-and-licensing.md).
 
 ## Projects
 
@@ -272,7 +276,8 @@ prints the install command. The VS Code task _Install Project Requirements_ runs
 
 `make install` creates `.venv` and installs the pinned developer tools. Once Python is installed,
 the VS Code task _Set Up venv and Install Requirements_ runs the same setup. Re-run it after
-`requirements-dev.txt` changes; no environment activation is needed.
+`requirements-dev.txt` changes; no environment activation is needed. See
+[docs/tooling.md](docs/tooling.md) for the pinned Python and Markdown setup.
 
 Regenerate every tracked STL and preview image, including one pair per Customizer parameter set:
 
@@ -302,7 +307,8 @@ a slicer setting. The build checks each object it exports and warns about any su
 45° from vertical, naming the angle and the height it occurs at. It is only a warning — the export
 is still written, so the warning is there to be read rather than to stop anything. The same pass
 warns about open edges, inconsistent winding, and degenerate facets. These mesh warnings also leave
-the exports available for inspection.
+the exports available for inspection. See [docs/overhangs.md](docs/overhangs.md) for the full
+overhang rules and mesh-check details.
 
 To check a mesh on its own, or to see the shallow surfaces the build stays quiet about:
 
@@ -331,7 +337,9 @@ Source is formatted with [scadformat](https://github.com/hugheaves/scadformat). 
 
 The OpenSCAD source is canonical. Its generated binary STL and PNG preview are tracked beside it so
 GitHub can display the object and offer the mesh for download. Bambu Studio `.3mf` projects contain
-slicer preferences, stay ignored, and are never generated or distributed by this project.
+slicer preferences, stay ignored, and are never generated or distributed by this project. See
+[docs/rendering.md](docs/rendering.md) for `scadformat`, the manifold gate, and print-prep
+conventions.
 
 ## License
 

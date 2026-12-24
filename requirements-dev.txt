@@ -10,7 +10,7 @@
 # versions, which is the drift the pinned rule set in pyproject.toml exists to
 # keep out. Raise a version here deliberately, and `make install` carries it in.
 #
-# ruff is the linter and formatter AGENTS.md documents. It is installed here
+# ruff is the linter and formatter docs/tooling.md documents. It is installed here
 # rather than taken from Homebrew so the version a finding comes from is the one
 # this file names and is the same on both machines.
 #

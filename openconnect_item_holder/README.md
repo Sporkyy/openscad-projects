@@ -117,7 +117,8 @@ or add an entry to the JSON by hand. Values are quoted strings there, the way th
 The build exports every set as its own STL and preview, linked above, and fails if a set names a
 parameter the source does not have or gives one a value of the wrong type. The STL and preview at
 the top of this page are the source's own values. The source still renders on its own without the
-JSON.
+JSON. See [docs/design-conventions.md](../docs/design-conventions.md#parameter-sets) for the
+parameter-set conventions.
 
 ## The openConnect slot
 
