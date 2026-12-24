@@ -117,6 +117,7 @@ gable = slot_w;
 // is centred in the collar, so raising collar_height buys both decks equally
 deck = (collar_height - slot_h - gable) / 2;
 min_collar_height = slot_h + gable + 2 * min_deck;
+height_tolerance = 1e-9; // mm, roundoff when entering the echoed minimum
 
 // The island between the two legs — the post the tie's U-turn pulls on. A leg
 // takes half a slot out of the bend's diameter on each side
@@ -176,7 +177,7 @@ echo(str("tie loop needed = ", min_tie_loop, " mm to come back on itself at the 
 echo(str("smallest bend_radius this tie allows = ", min_bend_radius, " mm"));
 echo(str("shortest collar_height this tie allows = ", min_collar_height, " mm"));
 
-assert(deck >= min_deck, str("collar_height leaves less than min_deck over the gable or under the channel floor — raise collar_height to at least ", min_collar_height, " mm, or lower min_deck"));
+assert(collar_height + height_tolerance >= min_collar_height, str("collar_height leaves less than min_deck over the gable or under the channel floor. Raise collar_height to at least ", min_collar_height, " mm, or lower min_deck"));
 assert(slot_w > 0 && slot_h > 0, "tie_clearance has closed the channel — it cannot be more negative than the tie is thick");
 assert(bend_radius >= min_bend_radius, str("the two legs have eaten the island between them — raise bend_radius to at least ", min_bend_radius, " mm, or lower min_island"));
 assert(straight_run > 0, "the mouths would open mid-bend and aim the tie across the lug instead of at the wall — raise straight_run");

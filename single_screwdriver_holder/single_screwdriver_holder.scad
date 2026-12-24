@@ -55,6 +55,7 @@ body_w = handle_bore_d + 2 * wall;
 bore_y = rear_lip + mount_gap + wall + handle_bore_d / 2;
 body_d = bore_y + handle_bore_d / 2 + wall;
 eps = 0.02;
+height_tolerance = 1e-9; // mm, roundoff when subtracting fractional pocket depths
 
 // MARK: Checks
 
@@ -66,7 +67,7 @@ assert(hanger_engagement > 0 && hanger_engagement <= hanger_height, "Mount engag
 assert(rear_lip + wall_clearance <= hanger_wall_gap, "Rear lip does not fit behind hanger");
 assert(minimum_seat >= 2 && handle_bore_d - middle_bore_d >= 2 * minimum_seat, "Leave a shoulder beneath the handle");
 assert(!middle_bore || (bolster_d >= shaft_d && bolster_l > 0 && bolster_end_clearance >= 0), "Bolster must clear shaft and have positive length");
-assert(socket_floor - middle_depth >= bottom_thickness, "Middle pocket reaches bottom shoulder");
+assert(socket_floor + height_tolerance >= handle_floor, "Middle pocket reaches bottom shoulder");
 echo(body_width = body_w, body_depth = body_d, body_height = body_h);
 echo(handle_bore = handle_bore_d, handle_capture_depth = handle_depth, middle_bore = middle_bore_d, middle_depth = middle_depth, shaft_bore_and_slot = shaft_bore_d);
 echo(mount_slot_width = mount_gap, mount_engagement = hanger_engagement, rear_lip = rear_lip, handle_seat_radial_width = (handle_bore_d - middle_bore_d) / 2);

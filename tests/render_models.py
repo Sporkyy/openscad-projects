@@ -42,13 +42,47 @@ class RenderTests(unittest.TestCase):
                 with redirect_stdout(log):
                     build.run_export(command, part)
             except build.BuildError as error:
-                self.fail(f"{error}\n{log.getvalue()}")
+                raise build.BuildError(f"{error}\n{log.getvalue()}") from error
             facets = list(overhangs.read_facets(mesh))
         closure = overhangs.closure_of(facets)
         self.assertTrue(closure.closed, closure)
         self.assertEqual(closure.degenerate_facets, 0)
         self.assertFalse(overhangs.past_limit(overhangs.group_facets(facets)[1]))
         return log.getvalue(), facets
+
+    def test_anchor_minimum_height(self):
+        settings = {
+            "tie_width": 3.5,
+            "tie_thickness": 1.3,
+            "tie_clearance": 0.6,
+            "min_deck": 1.6,
+            "tube_od": 30,
+            "hole_clearance": 0.6,
+            "wall_meat": 5,
+            "bend_radius": 4,
+        }
+        log, _ = self.render("shelf_tube_anchor", collar_height=9.2, **settings)
+        self.assertIn("deck over the gable and under the channel floor = 1.6 mm", log)
+        with self.assertRaisesRegex(
+            build.BuildError, "collar_height leaves less than min_deck"
+        ):
+            self.render("shelf_tube_anchor", collar_height=9.199, **settings)
+
+    def test_fractional_bolster_preserves_bottom_shoulder(self):
+        _, facets = self.render(
+            "single_screwdriver_holder",
+            middle_bore="true",
+            bolster_l=10.4,
+            bolster_end_clearance=0.5,
+            bottom_thickness=4,
+            handle_depth=12,
+            hanger_engagement=18,
+            hanger_thickness=2,
+            hanger_clearance=0.5,
+            roof_meat=4,
+        )
+        levels = {round(z, 4) for _, face in facets for _, _, z in face}
+        self.assertTrue({4, 14.9, 26.9} <= levels, levels)
 
     def test_anchor_clearance_from_post_surface(self):
         for clearance in (0, 0.6, 1.2):
