@@ -47,8 +47,26 @@ class RenderTests(unittest.TestCase):
         closure = overhangs.closure_of(facets)
         self.assertTrue(closure.closed, closure)
         self.assertEqual(closure.degenerate_facets, 0)
-        self.assertFalse(overhangs.past_limit(overhangs.group_facets(facets)[1]))
+        self.assertEqual(overhangs.past_limit(overhangs.group_facets(facets)[1]), [])
         return log.getvalue(), facets
+
+    def test_saddle_wings_at_tile_thresholds(self):
+        for tiles, diameter in enumerate(
+            (59.6, 99.2, 138.8, 178.4, 218, 257.6, 297.2), 1
+        ):
+            with self.subTest(diameter=diameter):
+                _, facets = self.render(
+                    "openconnect_cable_saddle",
+                    coil_inner_d=diameter,
+                    saddle_clearance=5,
+                    band_thickness=5,
+                    plate_tiles_across_max=0,
+                    plate_tiles_up_min=1,
+                    wall_thickness=2,
+                )
+                heights = [z for _, face in facets for _, _, z in face]
+                self.assertAlmostEqual(min(heights), 0)
+                self.assertAlmostEqual(max(heights), tiles * 28)
 
     def test_anchor_minimum_height(self):
         settings = {

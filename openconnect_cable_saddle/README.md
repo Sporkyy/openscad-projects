@@ -62,7 +62,8 @@ would reach below a one-tile plate. That depends on how far each width is stretc
 goes rather than growing steadily: a 180 mm coil gets 4 × 2 tiles and a 200 mm coil 4 × 1. Lowering
 `saddle_clearance` or `band_thickness` moves every threshold down. A coil under 59.6 mm fails the
 render, since even a one-tile plate would hang past 45°. The render `echo`s the plate, its slots,
-and both wing-tip angles.
+and both wing-tip angles. Each inner arc has a vertex at each plate edge so trimming the wings
+cannot leave a steeper facet from the extra material beyond the edge.
 
 `plate_tiles_across_max` caps the width, for a large coil that would otherwise get a very wide
 plate; 0 leaves it uncapped. `plate_tiles_up_min` makes the plate taller than it needs to be, for

@@ -461,19 +461,22 @@ module openconnect_slot(lock = true, excess = 1, departures = true) {
 // Modelled in print orientation, on its side: z across the wall, x up the
 // wall, back face in the plane y = 0 and the saddle toward -y
 
-// An annular sector in the wall's plane, across by up from the arc's centre,
-// wide enough that its ends run past the plate's edges to be trimmed there
+// Land an inner arc vertex on each trim plane so no surviving chord
+// takes its slope from a point past the wing tip
 module sector_2d(r_out, r_in) {
-  a = asin((plate_across / 2 + 1) / r_in);
-  n = ceil(2 * a / 1);
+  a = asin(plate_across / 2 / r_in);
+  beyond = asin((plate_across / 2 + 1) / r_in);
+  n = ceil(a);
+  angles = concat([-beyond], [
+    for (k = [-n:n])
+      a * k / n
+  ], [beyond]);
   polygon(concat([
-    for (k = [0:n])
-      let (t = -a + 2 * a * k / n)
-        r_out * [sin(t), cos(t)]
+    for (t = angles)
+      r_out * [sin(t), cos(t)]
   ], [
-    for (k = [n:-1:0])
-      let (t = -a + 2 * a * k / n)
-        r_in * [sin(t), cos(t)]
+    for (t = angles)
+      r_in * [-sin(t), cos(t)]
   ]));
 }
 
