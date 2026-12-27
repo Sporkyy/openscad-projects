@@ -1,0 +1,16 @@
+{
+    "parameterSets": {
+        "Apple TV (2026)": {
+            "item_width": "93.2",
+            "item_depth": "30.8",
+            "item_height": "93.2",
+            "item_diagonal": "114.7",
+            "rim_drop": "20",
+            "bottom_opening_width": "82",
+            "cord_slot_width": "20",
+            "front_lip": "4",
+            "bottom_lip": "6"
+        }
+    },
+    "fileFormatVersion": "1"
+}

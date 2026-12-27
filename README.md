@@ -125,6 +125,19 @@ lip so it cannot slide off, standing out from a back plate with openConnect slot
 coil's inside diameter and thickness, plate and slot count included. It prints on its side, which
 keeps the saddle within 45° and runs the layer lines along the arm.
 
+### openConnect curved holder
+
+[![openConnect curved holder preview](openconnect_curved_holder/openconnect_curved_holder.png)](openconnect_curved_holder/openconnect_curved_holder.stl)
+
+[Documentation](openconnect_curved_holder/README.md) ·
+[STL](openconnect_curved_holder/openconnect_curved_holder.stl) ·
+[source](openconnect_curved_holder/openconnect_curved_holder.scad)
+
+An open-topped cradle for rounded-corner devices such as the Apple TV 4K (2026) that hangs on an
+openGrid board via flush openConnect slots. Inside arcs conform to the device's corners while
+outside 45° tangent bevels reach a flat base, printing upright without supports; a wide front cord
+slot and 45°-peaked side windows keep cables and microphones clear.
+
 ### openGrid adhesive snap
 
 [![openGrid adhesive snap preview](opengrid_adhesive_snap/opengrid_adhesive_snap.png)](opengrid_adhesive_snap/opengrid_adhesive_snap.stl)

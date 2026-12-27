@@ -124,6 +124,27 @@ class RenderTests(unittest.TestCase):
                     log,
                 )
 
+    def test_curved_holder_configurations(self):
+        cases = (
+            ("default", {}),
+            (
+                "wide_cord_slot",
+                {"bottom_opening_width": 50, "cord_slot_width": 54},
+            ),
+            ("no_cord_slot", {"cord_slot": "false"}),
+            (
+                "closed_solid",
+                {
+                    "bottom_opening": "false",
+                    "cord_slot": "false",
+                    "side_opening": "false",
+                },
+            ),
+        )
+        for name, settings in cases:
+            with self.subTest(case=name):
+                self.render("openconnect_curved_holder", **settings)
+
 
 if __name__ == "__main__":
     unittest.main()
