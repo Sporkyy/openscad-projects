@@ -25,9 +25,10 @@ the lower ends of its slots sit over the connectors, then push it flat against t
 it down. The connectors run up their tracks into the seats at the top, and the outer corner slots
 click as their lock nubs pass. Lift it straight up to take it off.
 
-Every slot carries load whether or not it has a lock. The back wall filters a centered 28 mm slot
-grid against the curved lower corners and bed bevel, keeping solid margin around every active slot,
-and the render echoes how many slots fit.
+Every slot carries load whether or not it has a lock. The back wall filters a horizontally centred,
+top-justified 28 mm slot grid against the curved lower corners and bed bevel (anchoring the top row
+as high as `wall_thickness` allows above its internal seat roofs), keeping solid margin around every
+active slot, and the render echoes how many slots fit.
 
 ## Measure and tune
 

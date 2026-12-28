@@ -236,20 +236,26 @@ slot_reach_x = max(slot_reach_left, slot_reach_right);
 slot_reach_up = seat_apex;
 slot_reach_down = -track_end;
 
-// Filter a centered candidate grid against the curved and bevelled back wall
+$fa = 2;
+$fs = 0.25;
+eps = 0.01;
+
+// Filter a top-justified candidate grid against the curved and bevelled back wall
 max_slot_cols = floor((body_width - 2 * (corner_radius + wall_thickness + slot_reach_x)) / oc_pitch) + 1;
-max_slot_rows = floor((body_height - bed_chamfer - 2 * (wall_thickness + max(slot_reach_up, slot_reach_down))) / oc_pitch) + 1;
+slot_vertical_span = body_height - bed_chamfer - 2 * wall_thickness - slot_reach_up - slot_reach_down;
+max_slot_rows = slot_vertical_span >= 0 ? floor(slot_vertical_span / oc_pitch) + 1 : 0;
+slot_top_z = body_height - wall_thickness - slot_reach_up;
 
 function slot_point_fits(px, pz) =
   let (ax = abs(px))
-    ax <= body_width / 2 - corner_radius - wall_thickness && pz >= bed_chamfer + wall_thickness && pz <= body_height - wall_thickness && (!(ax > arc_cx && pz < arc_cz) || norm([ax - arc_cx, pz - arc_cz]) <= outer_arc_r - wall_thickness) && (!(pz < tangent_z) || ax - pz <= foot_half_x - wall_thickness * sqrt(2));
+    ax <= body_width / 2 - corner_radius - wall_thickness + eps && pz >= bed_chamfer + wall_thickness - eps && pz <= body_height - wall_thickness + eps && (!(ax > arc_cx && pz < arc_cz) || norm([ax - arc_cx, pz - arc_cz]) <= outer_arc_r - wall_thickness + eps) && (!(pz < tangent_z) || ax - pz <= foot_half_x - wall_thickness * sqrt(2) + eps);
 
 function slot_fits(sx, sz) =
   slot_point_fits(sx - slot_reach_x, sz - slot_reach_down) && slot_point_fits(sx + slot_reach_x, sz - slot_reach_down) && slot_point_fits(sx - slot_reach_x, sz + slot_reach_up) && slot_point_fits(sx + slot_reach_x, sz + slot_reach_up);
 
 active_slots = max_slot_cols >= 1 && max_slot_rows >= 1 ? [
   for (i = [0:max_slot_cols - 1], j = [0:max_slot_rows - 1])
-    let (sx = (i - (max_slot_cols - 1) / 2) * oc_pitch, sz = body_height / 2 + (j - (max_slot_rows - 1) / 2) * oc_pitch)
+    let (sx = (i - (max_slot_cols - 1) / 2) * oc_pitch, sz = slot_top_z - (max_slot_rows - 1 - j) * oc_pitch)
       if (slot_fits(sx, sz))
         [i, j, sx, sz]
 ] : [];
@@ -280,10 +286,6 @@ function is_corner_slot(i, j) =
 
 // Thinnest point of a rounded outside corner on the diagonal
 corner_material = corner_radius <= wall_thickness ? wall_thickness : corner_radius - (corner_radius - wall_thickness) * sqrt(2);
-
-$fa = 2;
-$fs = 0.25;
-eps = 0.01;
 
 // MARK: Checks
 
