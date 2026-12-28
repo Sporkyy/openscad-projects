@@ -67,6 +67,21 @@ A proposed two-tier workbench rack for two SUNLU AMS Lite Heaters feeding an A1 
 Spare 1-inch dowels form the frame and shelf slats, with printed fittings, room for the fold-down
 doors, and headroom for the lower heater's PTFE tubes to rise and turn toward the printer.
 
+### Cereal box elevated floor
+
+[![Cereal box elevated floor preview](cereal_box_elevated_floor/cereal_box_elevated_floor.png)](cereal_box_elevated_floor/cereal_box_elevated_floor.stl)
+[![Cereal box hygrometer mount preview](cereal_box_elevated_floor/cereal_box_hygrometer_mount.png)](cereal_box_elevated_floor/cereal_box_hygrometer_mount.stl)
+
+[Documentation](cereal_box_elevated_floor/README.md) ·
+[floor STL](cereal_box_elevated_floor/cereal_box_elevated_floor.stl) ·
+[floor source](cereal_box_elevated_floor/cereal_box_elevated_floor.scad) ·
+[mount STL](cereal_box_elevated_floor/cereal_box_hygrometer_mount.stl) ·
+[mount source](cereal_box_elevated_floor/cereal_box_hygrometer_mount.scad)
+
+A two-part perforated elevated floor and sliding-dovetail rectangular hygrometer mount for gradually
+narrowing 4 L cereal boxes. Loose silica desiccant sits beneath the floor, while six gusseted hollow
+legs accept TPU feet from [`foot_with_post`](foot_with_post/README.md).
+
 ### Dowel end cap
 
 [![Dowel end cap preview](dowel_endcap/dowel_endcap.png)](dowel_endcap/dowel_endcap.stl)

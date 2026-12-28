@@ -176,6 +176,41 @@ class RenderTests(unittest.TestCase):
         with self.subTest(case="no_cord_slot"):
             self.render("openconnect_captive_holder", cord_slot="false")
 
+    def test_cereal_box_elevated_floor_and_hygrometer_mount(self):
+        def joint_line(log):
+            matches = [line for line in log.splitlines() if "Dovetail joint:" in line]
+            self.assertEqual(len(matches), 1, log)
+            return matches[0]
+
+        for name, floor_settings, mount_settings in (
+            ("default", {}, {}),
+            (
+                "thicker_floor",
+                {"floor_thickness": 5},
+                {"floor_thickness": 5},
+            ),
+        ):
+            with self.subTest(case=name):
+                floor_log, _ = self.render(
+                    "cereal_box_elevated_floor", **floor_settings
+                )
+                mount_log, _ = self.render(
+                    "cereal_box_elevated_floor",
+                    stem="cereal_box_hygrometer_mount",
+                    **mount_settings,
+                )
+                self.assertEqual(joint_line(floor_log), joint_line(mount_log))
+
+        with self.subTest(case="full_width_slots"):
+            self.render("cereal_box_elevated_floor", slot_center_spine=0)
+
+        with self.subTest(case="zero_clip_relief"):
+            self.render(
+                "cereal_box_elevated_floor",
+                stem="cereal_box_hygrometer_mount",
+                clip_relief=0,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
