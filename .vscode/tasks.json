@@ -66,9 +66,15 @@
     },
     {
       "label": "Clean .scadbak backups",
-      "detail": "Delete every scadformat backup file under the workspace",
-      "type": "shell",
-      "command": "find '${workspaceFolder}' -type f -name '*.scadbak' -print -delete | wc -l | xargs -I{} echo 'removed {} .scadbak file(s)'",
+      "detail": "Delete every scadformat backup file under the workspace and any folders emptied by doing so",
+      "type": "process",
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "root=${1%/}; [ -n \"$root\" ] || root=/; files=0; dirs=0; tmp=$(mktemp); trap 'rm -f \"$tmp\"' EXIT; find \"$root\" \\( -name .git -o -name .venv -o -name node_modules \\) -prune -o -type f -name '*.scadbak' -print > \"$tmp\"; while IFS= read -r f; do rm -f -- \"$f\"; printf '%s\\n' \"$f\"; files=$((files + 1)); d=$(dirname -- \"$f\"); while [ \"$d\" != \"$root\" ] && [ \"$d\" != \"/\" ] && [ \"$d\" != \".\" ]; do if rmdir -- \"$d\" 2>/dev/null; then printf 'removed empty folder: %s\\n' \"$d\"; dirs=$((dirs + 1)); d=$(dirname -- \"$d\"); else break; fi; done; done < \"$tmp\"; printf 'removed %d .scadbak file(s), %d empty folder(s)\\n' \"$files\" \"$dirs\"",
+        "sh",
+        "${workspaceFolder}"
+      ],
       "problemMatcher": [],
       "presentation": {
         "reveal": "always",
