@@ -48,8 +48,8 @@ statement of modification carried in each affected file's header are licence
 conditions, not courtesies, and must travel with the profile.
 
 The openConnect slot reproduced in openconnect_item_holder/,
-openconnect_curved_holder/, and openconnect_cable_saddle/ is likewise not
-original. It derives from mitufy's
+openconnect_captive_holder/, openconnect_curved_holder/, and
+openconnect_cable_saddle/ is likewise not original. It derives from mitufy's
 openConnect library, lib/openconnect_lib.scad in
 https://github.com/mitufy/opengrid-projects, CC BY 4.0, for openGrid by David D,
 CC BY 4.0. It is modified, as each file's header describes. That repository is

@@ -86,6 +86,7 @@ being hung carries a **slot** the head slides into. The numbers come from
 [mitufy's library](https://github.com/mitufy/opengrid-projects/blob/main/lib/openconnect_lib.scad),
 `ochead_cfg` and `ocslot_cfg`, and are what
 [openconnect_item_holder](openconnect_item_holder/README.md),
+[openconnect_captive_holder](openconnect_captive_holder/README.md),
 [openconnect_curved_holder](openconnect_curved_holder/README.md), and
 [openconnect_cable_saddle](openconnect_cable_saddle/README.md) rebuild.
 

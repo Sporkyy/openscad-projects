@@ -125,6 +125,20 @@ lip so it cannot slide off, standing out from a back plate with openConnect slot
 coil's inside diameter and thickness, plate and slot count included. It prints on its side, which
 keeps the saddle within 45° and runs the layer lines along the arm.
 
+### openConnect captive holder
+
+[![openConnect captive holder body preview](openconnect_captive_holder/openconnect_captive_holder.png)](openconnect_captive_holder/openconnect_captive_holder.stl)
+
+[Documentation](openconnect_captive_holder/README.md) · body:
+[STL](openconnect_captive_holder/openconnect_captive_holder.stl) ·
+[source](openconnect_captive_holder/openconnect_captive_holder.scad) · lid:
+[STL](openconnect_captive_holder/openconnect_captive_holder_lid.stl) ·
+[source](openconnect_captive_holder/openconnect_captive_holder_lid.scad)
+
+A two-part closed-top openConnect holder that locks a frequently touched device in place with a
+screwed-on lid. Blind bores in the back wings take heat-set inserts clear of the openConnect slots,
+and the lid prints top-face-down with a registration plug and flush 90° countersinks.
+
 ### openConnect curved holder
 
 [![openConnect curved holder preview](openconnect_curved_holder/openconnect_curved_holder.png)](openconnect_curved_holder/openconnect_curved_holder.stl)

@@ -20,13 +20,14 @@ class RenderTests(unittest.TestCase):
     def setUpClass(cls):
         cls.openscad = build.find_openscad()
 
-    def render(self, part, **settings):
-        source = build.ROOT / part / f"{part}.scad"
+    def render(self, part, stem=None, **settings):
+        filename = stem or part
+        source = build.ROOT / part / f"{filename}.scad"
         overrides = [
             arg for key, value in settings.items() for arg in ("-D", f"{key}={value}")
         ]
         with tempfile.TemporaryDirectory() as directory:
-            mesh = Path(directory) / f"{part}.stl"
+            mesh = Path(directory) / f"{filename}.stl"
             command = [
                 *self.openscad,
                 "--hardwarnings",
@@ -40,7 +41,7 @@ class RenderTests(unittest.TestCase):
             log = io.StringIO()
             try:
                 with redirect_stdout(log):
-                    build.run_export(command, part)
+                    build.run_export(command, filename)
             except build.BuildError as error:
                 raise build.BuildError(f"{error}\n{log.getvalue()}") from error
             facets = list(overhangs.read_facets(mesh))
@@ -144,6 +145,36 @@ class RenderTests(unittest.TestCase):
         for name, settings in cases:
             with self.subTest(case=name):
                 self.render("openconnect_curved_holder", **settings)
+
+    def test_captive_holder_and_lid(self):
+        def boss_line(log):
+            matches = [line for line in log.splitlines() if "Boss centres:" in line]
+            self.assertEqual(len(matches), 1, log)
+            return matches[0]
+
+        for name, settings in (
+            ("default", {}),
+            (
+                "wide_non_flared",
+                {
+                    "item_width": 65,
+                    "item_depth": 20,
+                    "item_height": 50,
+                    "flare_for_two_connectors": "false",
+                },
+            ),
+        ):
+            with self.subTest(case=name):
+                body_log, _ = self.render("openconnect_captive_holder", **settings)
+                lid_log, _ = self.render(
+                    "openconnect_captive_holder",
+                    stem="openconnect_captive_holder_lid",
+                    **settings,
+                )
+                self.assertEqual(boss_line(body_log), boss_line(lid_log))
+
+        with self.subTest(case="no_cord_slot"):
+            self.render("openconnect_captive_holder", cord_slot="false")
 
 
 if __name__ == "__main__":
