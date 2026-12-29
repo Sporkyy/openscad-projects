@@ -1,0 +1,13 @@
+{
+    "parameterSets": {
+        "Cereal box elevated floor": {
+            "socket_d": "8",
+            "socket_depth": "13",
+            "foot_d": "14",
+            "foot_h": "4",
+            "post_h": "10",
+            "foot_chamfer": "1"
+        }
+    },
+    "fileFormatVersion": "1"
+}

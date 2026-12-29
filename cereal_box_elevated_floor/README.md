@@ -24,9 +24,12 @@ end without glue or fasteners.
 
 ## Assembly
 
-1. Print six TPU feet from [`foot_with_post`](../foot_with_post/README.md) using the same
-   `socket_d`, `socket_depth`, and `foot_d` values set in `cereal_box_elevated_floor.scad`, keeping
-   `post_h` slightly shorter than `leg_socket_depth` so each foot shoulder seats against its leg.
+1. Print six TPU feet from the `Cereal box elevated floor` parameter set in
+   [`foot_with_post.json`](../foot_with_post/foot_with_post.json)
+   ([STL](../foot_with_post/foot_with_post_cereal_box_elevated_floor.stl)); if you customize the
+   floor's leg sockets or foot size, match `socket_d`, `socket_depth`, and `foot_d` in
+   [`foot_with_post`](../foot_with_post/README.md) and keep `post_h` slightly shorter than
+   `leg_socket_depth` so each foot shoulder seats against its leg.
 2. Push one TPU foot into each hollow leg socket until the shoulder seats firmly.
 3. Snap the rectangular mini hygrometer into `cereal_box_hygrometer_mount` from the front face so
    its bezel rests flush against the outer border and its side clips engage behind the front lip.

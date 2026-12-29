@@ -4,7 +4,8 @@
 
 [![Foot with post preview](foot_with_post.png)](foot_with_post.stl)
 
-[View or download STL](foot_with_post.stl) · [OpenSCAD source](foot_with_post.scad)
+[View or download STL](foot_with_post.stl) · [OpenSCAD source](foot_with_post.scad) ·
+[Parameter sets](foot_with_post.json)
 
 A TPU foot that plugs into a socket already in the bottom of whatever it holds up. Two stacked
 cylinders: the lower, wider one stands on the floor and lifts the object by its own height, and the
@@ -55,3 +56,26 @@ the part that has to hold. Infill is the squish — a foot at 15% gives under we
 barely does, and neither is wrong, since that is what the foot is for. Three perimeters either way,
 so the post has walls in it rather than infill. Print the set together and they come out the same
 height; printed one at a time they will not, quite.
+
+## Parameter sets
+
+The values in the source are whatever was printed last. Named configurations live in
+[`foot_with_post.json`](foot_with_post.json):
+
+- **Cereal box elevated floor** ([STL](foot_with_post_cereal_box_elevated_floor.stl),
+  [preview](foot_with_post_cereal_box_elevated_floor.png)). Pairs with the six hollow legs in
+  [`cereal_box_elevated_floor`](../cereal_box_elevated_floor/README.md) using `socket_d = 8`,
+  `socket_depth = 13`, `foot_d = 14`, `foot_h = 4`, `post_h = 10`, and `foot_chamfer = 1`.
+
+In the OpenSCAD app, open `foot_with_post.scad` and pick a set from the Customizer dropdown. From
+the command line:
+
+```fish
+/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD -o foot.stl \
+  -p foot_with_post/foot_with_post.json -P "Cereal box elevated floor" \
+  foot_with_post/foot_with_post.scad
+```
+
+A misspelled `-P` name silently renders the source's own values, so check the echoed console lines
+before printing; see [docs/design-conventions.md](../docs/design-conventions.md#parameter-sets) for
+the parameter-set conventions.
