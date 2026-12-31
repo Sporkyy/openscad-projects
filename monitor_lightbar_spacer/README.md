@@ -12,9 +12,9 @@ light bar has a flat top deck and a continuous vertical rear landing face. Desig
 panels with a sloped electronics housing shoulder underneath (such as a 42-inch LG C5 OLED holding a
 BenQ ScreenBar Halo 2); nothing extends over the front bezel or contacts the screen glass.
 
-A side-to-side plenum tunnel fed by 45°-gabled intake ports along the sloped underside lets top
-housing vents breathe out both ends while leaving the front adhesive face, top deck, and rear
-counterweight face completely solid.
+A side-to-side plenum tunnel with 45° ceiling flanks fed by 45°-gabled intake ports along the sloped
+underside lets top housing vents breathe out both ends while leaving the front adhesive face, top
+deck, and rear counterweight face completely solid.
 
 ## Installation
 
@@ -37,12 +37,13 @@ and across the light bar clamp:
 | `panel_drop`   | Top edge of the panel down the back to where the sloped shoulder starts | 6 in    |
 | `bevel_drop`   | Vertical drop across the sloped rear electronics shoulder               | 6 in    |
 | `housing_step` | Flat back of the thin panel straight back to the rear housing face      | 6 in    |
-| `spacer_width` | Side-to-side width of the light bar's rear clamp assembly               | 6 in    |
+| `spacer_width` | Width across the clamp, plus extra span for side-to-side adjustment     | 6 in    |
 
-Set `bevel_drop` to `0` for a square horizontal electronics step. `top_rear_radius` rounds the
-exposed top-rear edge behind the clamp, `shoulder_relief` cuts a corner clearance notch at the
-panel-to-housing crease so a molded fillet does not hold the spacer off the panel back, and
-`bed_chamfer` plus `end_chamfer` add 45° bevels around both printed end faces.
+Set `bevel_drop` to `0` for a square horizontal electronics step; keep it below `housing_step` so
+the sloped shoulder stays within the 45° overhang limit when printed front-face down.
+`top_rear_chamfer` breaks the top-rear edge behind the clamp, `shoulder_relief` cuts a 45° corner
+clearance notch at the panel-to-housing crease so a molded fillet does not hold the spacer off the
+panel back, and `end_chamfer` adds uniform 45° bevels around both left and right end faces.
 
 For airflow over rear housing cooling vents, `vent_plenum` opens the horizontal side-exhaust tunnel
 (`false` prints a solid block). `front_wall`, `rear_wall`, and `bottom_wall` preserve solid meat
@@ -50,17 +51,20 @@ behind the adhesive face, counterweight landing wall, and sloped base; `plenum_h
 airway while keeping a thick solid slab under the top deck. `end_foot`, `vent_rib`, and `vent_count`
 lay out the 45°-gabled intake openings along the sloped underside.
 
-Assertions guard against invalid radii or reliefs, end chamfers exceeding wall thicknesses, overly
-thin top decks, and intake ports too short for 45° gable roofs.
+Assertions guard against steep shoulder slopes, invalid chamfers or reliefs, end chamfers exceeding
+wall margins, overly thin top decks, and intake gables reaching into the rear wall.
 
 ## Printing
 
-Print on its side as modeled, with zero supports:
+Print **front-face down** as modeled, with zero supports and no brim required:
 
-- The sloped underside, flat front face, top deck, and rounded top-rear edge all run vertically with
-  zero overhang.
-- The only downward-facing overhangs are the 45° bed chamfer on the first layers and the 45° gabled
-  roofs inside the bottom intake ports.
+- The wide flat adhesive face sits straight on the build plate, giving maximum bed adhesion and a
+  smooth first-layer bonding surface for adhesive pads or tape strips.
+- The sloped shoulder rises at a gentle angle well under 45°; every remaining overhang (the crease
+  relief, the side-exhaust plenum ceiling, and the bottom intake port roofs) is constructed at 45°.
+- Because the front adhesive face and rear counterweight landing face are top and bottom skins in
+  this orientation, leave top and bottom shell layers enabled and rely on the modeled open vents for
+  airflow rather than zero-shell exposed infill.
 - PLA adheres well to double-sided tape and pads; use PETG if the rear housing above your vents runs
   warm enough to soften PLA. Use three or more perimeters so the outer walls and vent bridges stay
   stiff under clamp pressure.

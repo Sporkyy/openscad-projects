@@ -2,23 +2,22 @@
 // SPDX-FileCopyrightText: 2026 Todd Sayre
 // Vented rear-step spacer adding flat top and rear clamp depth behind a
 // thin OLED panel (sized for a 42-inch LG C5 OLED and BenQ ScreenBar Halo 2)
-// Modeled on its side in print orientation: X is depth, Y is height, Z is width
+// Modeled front-face down in print orientation: X is width, Y is height, Z is depth
 
 // MARK: Dimensions
 
 // Measure the rear step above the TV electronics housing and the light bar clamp
 panel_drop = 42; // mm, thin panel back above the sloped shoulder
-bevel_drop = 6; // mm, vertical drop across the sloped rear shoulder
+bevel_drop = 10; // mm, vertical drop across the sloped rear shoulder
 housing_step = 32; // mm, rear housing depth behind the thin panel
-spacer_width = 82; // mm, side-to-side width matching the light bar clamp
-// (Front bonding face stays flat for 30 mm adhesive pads or tape strips)
+spacer_width = 110; // mm, wider than clamp for side-to-side adjustment
+// (Flat front face sits on the build plate for smooth 30 mm adhesive pad bonding)
 
 // MARK: Tuning
 
-top_rear_radius = 2.5; // mm, vertical round on top-rear edge
-shoulder_relief = 1.5; // mm, corner clearance at panel-to-housing crease
-bed_chamfer = 0.8; // mm, 45 deg chamfer on z=0 bed edge
-end_chamfer = 0.8; // mm, 45 deg chamfer on top end edge
+top_rear_chamfer = 2.0; // mm, 45 deg break on top-rear edge
+shoulder_relief = 1.5; // mm, 45 deg corner clearance at panel-to-housing crease
+end_chamfer = 0.8; // mm, 45 deg bevel on left and right end faces
 
 // Side-exhaust airflow plenum over the rear housing cooling vents
 vent_plenum = true;
@@ -26,9 +25,9 @@ front_wall = 5.0; // mm, solid wall behind front adhesive face
 rear_wall = 5.0; // mm, solid wall behind rear counterweight face
 bottom_wall = 3.5; // mm, shell resting on sloped rear shoulder
 plenum_height = 18.0; // mm, height from shoulder top to plenum roof
-end_foot = 7.0; // mm, solid end frame outside intake ports
+end_foot = 8.0; // mm, solid end frame outside intake ports
 vent_rib = 6.0; // mm, solid bridge between bottom intake ports
-vent_count = 2; // count of 45 deg gabled bottom intake ports
+vent_count = 3; // count of 45 deg gabled bottom intake ports
 
 $fn = 64;
 
@@ -38,114 +37,121 @@ $fn = 64;
 
 total_height = panel_drop + bevel_drop;
 front_flat_h = panel_drop - shoulder_relief;
+shoulder_slope = bevel_drop / housing_step;
 shoulder_angle = atan2(bevel_drop, housing_step);
 
-plenum_x0 = front_wall;
-plenum_x1 = housing_step - rear_wall;
-plenum_w = plenum_x1 - plenum_x0;
-plenum_top = bevel_drop + plenum_height;
-top_deck_meat = total_height - plenum_top;
-plenum_y_front = bevel_drop * (1 - plenum_x0 / housing_step) + bottom_wall;
-plenum_y_rear = bevel_drop * (1 - plenum_x1 / housing_step) + bottom_wall;
+// Intersect the 45 deg crease relief cleanly with the sloped shoulder
+relief_z = shoulder_relief > 0 ? shoulder_relief / (1 - shoulder_slope) : 0;
+relief_y = bevel_drop + shoulder_relief - relief_z;
 
-// Narrow intake ports by 1 mm per side so cuts never touch plenum sidewalls
-intake_x0 = plenum_x0 + 1;
-intake_x1 = plenum_x1 - 1;
-intake_w = intake_x1 - intake_x0;
-intake_gable_rise = intake_w / 2;
-intake_y_top = min(plenum_top - 2, max(plenum_y_front, plenum_y_rear) + 6);
+// Side-to-side plenum profile with 45 deg upper ceiling flanks toward +Z
+z_p0 = front_wall;
+z_p_apex = housing_step - rear_wall;
+y_p_top = bevel_drop + plenum_height;
+top_deck_meat = total_height - y_p_top;
+y_p_bot_front = bevel_drop * (1 - z_p0 / housing_step) + bottom_wall;
 
-usable_vent_z = spacer_width - 2 * end_foot;
-port_z_span = vent_count > 0 ? (usable_vent_z - (vent_count - 1) * vent_rib) / vent_count : 0;
+plenum_gable_rise = min(z_p_apex - z_p0 - 4, (y_p_top - y_p_bot_front) / 2);
+z_p_eave_top = z_p_apex - plenum_gable_rise;
+y_p_apex = y_p_top - plenum_gable_rise;
+z_p_eave_bot = (bevel_drop + bottom_wall + z_p_apex - y_p_apex) / (1 + shoulder_slope);
+y_p_eave_bot = y_p_apex - (z_p_apex - z_p_eave_bot);
+
+// Bottom intake ports in (X, Z), strictly inside the plenum front wall
+usable_vent_x = spacer_width - 2 * end_foot;
+port_x_span = vent_count > 0 ? (usable_vent_x - (vent_count - 1) * vent_rib) / vent_count : 0;
+intake_z0 = z_p0 + 1;
+intake_z_eave = intake_z0 + 3.0;
+intake_gable_rise = port_x_span / 2;
+intake_z_apex = intake_z_eave + intake_gable_rise;
+intake_y_top = y_p_apex - 1;
 
 // MARK: Checks
 
-echo(str("overall envelope = ", housing_step, " mm deep x ", total_height, " mm tall x ", spacer_width, " mm wide"));
+echo(str("overall envelope = ", spacer_width, " mm wide x ", total_height, " mm tall x ", housing_step, " mm deep"));
 echo(str("flat front adhesive face = ", spacer_width, " x ", front_flat_h, " mm, shoulder bevel = ", round(shoulder_angle * 100) / 100, " deg"));
 if (vent_plenum)
-  echo(str("vent plenum = ", plenum_w, " mm deep, solid top deck = ", top_deck_meat, " mm, intakes = ", vent_count, " x ", round(port_z_span * 100) / 100, " x ", intake_w, " mm"));
+  echo(str("vent plenum = ", round((y_p_top - y_p_bot_front) * 100) / 100, " x ", z_p_apex - z_p0, " mm, solid top deck = ", top_deck_meat, " mm, intakes = ", vent_count, " x ", round(port_x_span * 100) / 100, " mm"));
 
 assert(panel_drop > 0 && housing_step > 0 && spacer_width > 0, "Primary dimensions must be positive");
-assert(bevel_drop >= 0, "bevel_drop cannot be negative");
-assert(top_rear_radius >= 0 && top_rear_radius < housing_step / 2 && top_rear_radius < panel_drop, "top_rear_radius exceeds outer profile");
-assert(shoulder_relief >= 0 && shoulder_relief < panel_drop - 5 && shoulder_relief < housing_step / 2, "shoulder_relief exceeds front or bottom span");
-assert(bed_chamfer >= 0 && end_chamfer >= 0 && bed_chamfer + end_chamfer < spacer_width / 2, "End chamfers exceed spacer_width");
-assert(!vent_plenum || (front_wall > max(bed_chamfer, end_chamfer) && rear_wall > max(bed_chamfer, end_chamfer) && bottom_wall > max(bed_chamfer, end_chamfer)), "Plenum walls must exceed end chamfers");
-assert(!vent_plenum || plenum_w >= 6, "plenum_w leaves less than 6 mm airflow channel");
+assert(bevel_drop >= 0 && bevel_drop < housing_step, "bevel_drop must stay below housing_step to print within 45 deg");
+assert(top_rear_chamfer >= 0 && top_rear_chamfer < housing_step / 2 && top_rear_chamfer < panel_drop, "top_rear_chamfer exceeds outer profile");
+assert(shoulder_relief >= 0 && shoulder_relief < panel_drop - 5, "shoulder_relief exceeds front span");
+assert(!vent_plenum || relief_z < front_wall, "shoulder_relief reaches into front_wall");
+assert(end_chamfer >= 0 && 2 * end_chamfer < spacer_width, "end_chamfer exceeds spacer_width");
+assert(!vent_plenum || (z_p_eave_bot > z_p0 + 1 && z_p_eave_top > z_p0 + 1), "Plenum depth is too shallow for 45 deg ceilings");
+assert(!vent_plenum || y_p_top > y_p_bot_front + 6, "plenum_height leaves too little airflow height");
 assert(!vent_plenum || top_deck_meat >= 6, "top_deck_meat leaves less than 6 mm solid under top deck");
-assert(!vent_plenum || plenum_top > max(plenum_y_front, plenum_y_rear) + 4, "plenum_height is too shallow above the sloped floor");
-assert(!vent_plenum || end_foot > max(bed_chamfer, end_chamfer) + 1, "end_foot is too narrow for end chamfers");
-assert(!vent_plenum || (vent_rib >= 2 && vent_count >= 1), "vent_count must be at least 1 and vent_rib at least 2 mm");
-assert(!vent_plenum || port_z_span >= intake_gable_rise + 2, "Intake ports are too short for 45 deg gable roofs");
+assert(!vent_plenum || end_foot > end_chamfer + 1, "end_foot is too narrow for end_chamfer");
+assert(!vent_plenum || (vent_rib >= 2 && vent_count >= 1 && port_x_span >= 8), "Intake port count or rib leaves invalid port width");
+assert(!vent_plenum || intake_z_apex <= z_p_apex - 1, "Intake 45 deg gable reaches too close to rear wall");
+assert(!vent_plenum || (intake_y_top > y_p_bot_front + 2 && intake_y_top < y_p_top - 2), "Intake vertical depth does not terminate cleanly inside plenum");
 
 // MARK: Outer body
 
-function arc_points(cx, cy, r, a0, a1, steps) =
-  [
-    for (i = [0:steps])
-      let (a = a0 + (a1 - a0) * i / steps)
-        [cx + r * cos(a), cy + r * sin(a)],
-  ];
-
-// Counter-clockwise 2D side profile in (depth X, height Y)
-function outer_profile_pts() =
-  let (arc_steps = max(8, ceil($fn / 4)), front_bottom = shoulder_relief > 0 ? [
-    [0, bevel_drop + shoulder_relief],
-    [shoulder_relief, bevel_drop * (1 - shoulder_relief / housing_step)],
+// Counter-clockwise 2D profile in (height Y, depth Z)
+function outer_profile_yz() =
+  let (front_bottom_y = shoulder_relief > 0 ? bevel_drop + shoulder_relief : bevel_drop, top_rear = top_rear_chamfer > 0 ? [
+    [total_height, housing_step - top_rear_chamfer],
+    [total_height - top_rear_chamfer, housing_step],
   ] : [
-    [0, bevel_drop]
-  ], top_rear = top_rear_radius > 0 ? arc_points(housing_step - top_rear_radius, total_height - top_rear_radius, top_rear_radius, 0, 90, arc_steps) : [
-    [housing_step, total_height]
+    [total_height, housing_step]
+  ], rear_bottom = shoulder_relief > 0 ? [
+    [0, housing_step],
+    [relief_y, relief_z]
+  ] : [
+    [0, housing_step]
   ])
-    concat(front_bottom, [
-      [housing_step, 0]
-    ], top_rear, [
-      [0, total_height]
-    ]);
+    concat([
+      [front_bottom_y, 0],
+      [total_height, 0]
+    ], top_rear, rear_bottom);
 
-// Exact miter inset keeps every 45 deg end chamfer uniform around corners and arcs
+// Exact miter inset keeps 45 deg end chamfers uniform around every corner
 function edge_inward_normal(a, b) =
-  let (dx = b[0] - a[0], dy = b[1] - a[1], len = sqrt(dx * dx + dy * dy))
-    [-dy / len, dx / len];
+  let (dy = b[0] - a[0], dz = b[1] - a[1], len = sqrt(dy * dy + dz * dz))
+    [-dz / len, dy / len];
 
 function inset_poly(pts, d) =
   let (n = len(pts))
     [
       for (i = [0:n - 1])
-        let (p_prev = pts[(i + n - 1) % n], p_curr = pts[i], p_next = pts[(i + 1) % n], n1 = edge_inward_normal(p_prev, p_curr), n2 = edge_inward_normal(p_curr, p_next), denom = 1 + n1[0] * n2[0] + n1[1] * n2[1], sx = d * (n1[0] + n2[0]) / denom, sy = d * (n1[1] + n2[1]) / denom)
-          [p_curr[0] + sx, p_curr[1] + sy],
+        let (p_prev = pts[(i + n - 1) % n], p_curr = pts[i], p_next = pts[(i + 1) % n], n1 = edge_inward_normal(p_prev, p_curr), n2 = edge_inward_normal(p_curr, p_next), denom = 1 + n1[0] * n2[0] + n1[1] * n2[1], sy = d * (n1[0] + n2[0]) / denom, sz = d * (n1[1] + n2[1]) / denom)
+          [p_curr[0] + sy, p_curr[1] + sz],
     ];
 
 module outer_body() {
-  base_pts = outer_profile_pts();
+  base_pts = outer_profile_yz();
   n = len(base_pts);
-  rings = concat(bed_chamfer > 0 ? [
-    [0, inset_poly(base_pts, bed_chamfer)]
+  x0 = -spacer_width / 2;
+  x1 = spacer_width / 2;
+  rings = concat(end_chamfer > 0 ? [
+    [x0, inset_poly(base_pts, end_chamfer)]
   ] : [
-    [0, base_pts]
-  ], bed_chamfer > 0 ? [
-    [bed_chamfer, base_pts]
+    [x0, base_pts]
+  ], end_chamfer > 0 ? [
+    [x0 + end_chamfer, base_pts]
   ] : [], end_chamfer > 0 ? [
-    [spacer_width - end_chamfer, base_pts]
+    [x1 - end_chamfer, base_pts]
   ] : [], end_chamfer > 0 ? [
-    [spacer_width, inset_poly(base_pts, end_chamfer)]
+    [x1, inset_poly(base_pts, end_chamfer)]
   ] : [
-    [spacer_width, base_pts]
+    [x1, base_pts]
   ]);
   ring_count = len(rings);
   verts = [
     for (r = [0:ring_count - 1])
       for (i = [0:n - 1])
-        [rings[r][1][i][0], rings[r][1][i][1], rings[r][0]],
+        [rings[r][0], rings[r][1][i][0], rings[r][1][i][1]],
   ];
-  bottom_face = [
+  left_face = [
     for (i = [0:n - 1])
       i
   ];
-  top_base = (ring_count - 1) * n;
-  top_face = [
+  right_base = (ring_count - 1) * n;
+  right_face = [
     for (i = [n - 1:-1:0])
-      top_base + i
+      right_base + i
   ];
   side_faces = [
     for (r = [0:ring_count - 2])
@@ -157,38 +163,38 @@ module outer_body() {
           ],
   ];
   // Winding is clockwise viewed from outside per OpenSCAD polyhedron convention
-  polyhedron(points = verts, faces = concat([bottom_face, top_face], side_faces), convexity = 4);
+  polyhedron(points = verts, faces = concat([left_face, right_face], side_faces), convexity = 4);
 }
 
 // MARK: Vent plenum
 
 module plenum_cut() {
-  translate([0, 0, -1])
-    linear_extrude(spacer_width + 2)
-      offset(r = 2)
-        offset(delta = -2)
-          polygon([
-            [plenum_x0, plenum_y_front],
-            [plenum_x1, plenum_y_rear],
-            [plenum_x1, plenum_top],
-            [plenum_x0, plenum_top],
-          ]);
+  translate([-spacer_width / 2 - 1, 0, 0])
+    rotate([90, 0, 90])
+      linear_extrude(spacer_width + 2)
+        polygon([
+          [y_p_bot_front, z_p0],
+          [y_p_top, z_p0],
+          [y_p_top, z_p_eave_top],
+          [y_p_apex, z_p_apex],
+          [y_p_eave_bot, z_p_eave_bot],
+        ]);
 }
 
 module intake_ports_cut() {
-  mid_x = (intake_x0 + intake_x1) / 2;
   for(i = [0:vent_count - 1]) {
-    z0 = end_foot + i * (port_z_span + vent_rib);
-    z1 = z0 + port_z_span;
+    x0 = -usable_vent_x / 2 + i * (port_x_span + vent_rib);
+    x1 = x0 + port_x_span;
+    mid_x = (x0 + x1) / 2;
     translate([0, intake_y_top, 0])
       rotate([90, 0, 0])
         linear_extrude(intake_y_top + 2)
           polygon([
-            [intake_x0, z0],
-            [intake_x1, z0],
-            [intake_x1, z1 - intake_gable_rise],
-            [mid_x, z1],
-            [intake_x0, z1 - intake_gable_rise],
+            [x0, intake_z0],
+            [x1, intake_z0],
+            [x1, intake_z_eave],
+            [mid_x, intake_z_apex],
+            [x0, intake_z_eave],
           ]);
   }
 }
