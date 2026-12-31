@@ -37,11 +37,10 @@ with nothing hanging before reaching for the one that merely gets away with it. 
 a fillet at a bottom rim for the same reason: the fillet leaves the plate tangent to horizontal,
 which is the worst overhang in the part, while the chamfer that replaces it is 45° all the way.
 
-**This does not conflict with leaving orientation to the slicer.** Which way up a part is authored
-is a source decision, and it should be the way it is meant to print; where it lands on the plate and
-how it is arranged there is the slicer's. Model the part in its intended print orientation, choose
-that orientation to be the one needing no supports, and say so in the print notes. Then leave
-placement alone.
+**Model the part in its intended print-bed orientation.** Author and export each `.scad`
+rightside-up as it sits on the build plate (`z = 0`), choosing the support-free orientation so the
+STL imports ready to print without rotation, and document that orientation in the print notes. Only
+plate layout (position, spacing, and multiple copies) belongs in the slicer.
 
 ## Verifying meshes
 

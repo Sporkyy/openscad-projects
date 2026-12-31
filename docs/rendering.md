@@ -108,7 +108,8 @@ MCP server and a CLI. Its `*-fins*.stl` files and `*.fins-cache/` checkpoints ar
 `build.py` does not count those STLs as strays. It does not relax [overhang rules](overhangs.md): a
 part here is still designed to print without supports.
 
-Finished-part geometry belongs in OpenSCAD; build-plate placement and print orientation belong in
-the slicer. Do not change or flag source geometry merely because a slicer may initially place it in
-an inconvenient orientation. Document an orientation when it is useful, but treat rotating the
-finished model for printing as a slicer concern.
+Model and export every part rightside-up in its intended print-bed orientation whenever possible,
+resting on `z = 0` so importing the STL drops straight onto the plate ready to slice without
+rotation. Only plate layout (centering, spacing, and multi-copy arrangement) belongs in the slicer;
+document the intended print orientation in the part's print notes, especially when a part prints on
+a side or inverted face relative to how it is used.

@@ -44,9 +44,9 @@ read any `warning: skipped ...` probe lines printed by `build.py`.
 Rebuild tracked `.stl` and `.png` files with `.venv/bin/python scripts/build.py`, confirm `manifold`
 and `Status: NoError`, inspect regenerated previews, and commit them with source changes. Never edit
 generated files by hand; put scratch renders outside the repo. `.3mf` slicer projects and Support
-Fins outputs are gitignored print prep, and slicing is the user's job. Finished geometry belongs in
-OpenSCAD; build-plate placement belongs in the slicer. Details:
-[docs/rendering.md](docs/rendering.md).
+Fins outputs are gitignored print prep, and slicing is the user's job. Model and export every part
+in its intended print-bed orientation (`z = 0` on the plate) whenever possible; only plate layout
+belongs in the slicer. Details: [docs/rendering.md](docs/rendering.md).
 
 ## Overhangs
 
