@@ -3,6 +3,7 @@
 """Run separately from the Python-only suite because these tests launch OpenSCAD."""
 
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -209,6 +210,50 @@ class RenderTests(unittest.TestCase):
                 "cereal_box_elevated_floor",
                 stem="cereal_box_hygrometer_mount",
                 clip_relief=0,
+            )
+
+    def test_monitor_lightbar_spacer_configurations(self):
+        cases = (
+            ("default", {}),
+            ("flat_step", {"bevel_drop": 0}),
+            ("narrow_single_vent", {"spacer_width": 45, "vent_count": 1}),
+        )
+        for name, settings in cases:
+            with self.subTest(case=name):
+                self.render("monitor_lightbar_spacer", **settings)
+
+        # Single polyhedron exports as a convex PolySet when vent_plenum is false
+        with self.subTest(case="unvented_solid"):
+            source = (
+                build.ROOT / "monitor_lightbar_spacer" / "monitor_lightbar_spacer.scad"
+            )
+            with tempfile.TemporaryDirectory() as directory:
+                mesh = Path(directory) / "monitor_lightbar_spacer.stl"
+                result = subprocess.run(
+                    [
+                        *self.openscad,
+                        "--hardwarnings",
+                        "--export-format",
+                        "binstl",
+                        "-D",
+                        "vent_plenum=false",
+                        "-o",
+                        str(mesh),
+                        str(source),
+                    ],
+                    cwd=build.ROOT,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    check=False,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout)
+                facets = list(overhangs.read_facets(mesh))
+            closure = overhangs.closure_of(facets)
+            self.assertTrue(closure.closed, closure)
+            self.assertEqual(closure.degenerate_facets, 0)
+            self.assertEqual(
+                overhangs.past_limit(overhangs.group_facets(facets)[1]), []
             )
 
 

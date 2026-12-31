@@ -111,6 +111,19 @@ Not yet modelled. A funnel that screws onto a wide-mouth plastic jar in place of
 benchtop bin for purge and print scraps. The directory holds how to identify the jar's neck finish,
 the thread and flare constraints for a support-free print, and the measurements still to take.
 
+### Monitor lightbar spacer
+
+[![Monitor lightbar spacer preview](monitor_lightbar_spacer/monitor_lightbar_spacer.png)](monitor_lightbar_spacer/monitor_lightbar_spacer.stl)
+
+[Documentation](monitor_lightbar_spacer/README.md) ·
+[STL](monitor_lightbar_spacer/monitor_lightbar_spacer.stl) ·
+[source](monitor_lightbar_spacer/monitor_lightbar_spacer.scad)
+
+A vented rear-step spacer that sits behind a thin OLED panel (such as a 42-inch LG C5) so a
+clamp-style monitor light bar (such as a BenQ ScreenBar Halo 2) has a flat top deck and continuous
+rear counterweight face without touching the front bezel. A side-exhaust plenum with 45°-gabled
+intake ports keeps top housing vents breathing while leaving the front face flat for adhesive pads.
+
 ### openConnect item holder
 
 [![openConnect item holder preview](openconnect_item_holder/openconnect_item_holder.png)](openconnect_item_holder/openconnect_item_holder.stl)
