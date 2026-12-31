@@ -8,7 +8,7 @@
 
 // Measure the rear step above the TV electronics housing and the light bar clamp
 panel_drop = 42; // mm, thin panel back above the sloped shoulder
-bevel_drop = 10; // mm, vertical drop across the sloped rear shoulder
+bevel_drop = 13; // mm, vertical drop across the sloped rear shoulder
 housing_step = 32; // mm, rear housing depth behind the thin panel
 spacer_width = 110; // mm, wider than clamp for side-to-side adjustment
 // (Flat front face sits on the build plate for smooth 30 mm adhesive pad bonding)
