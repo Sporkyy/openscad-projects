@@ -1,4 +1,14 @@
 {
+  "files.exclude": {
+    "**/node_modules": true
+  },
+  "search.exclude": {
+    "**/node_modules": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true
+  },
+
   // The venv `make install` builds, built from Homebrew's python@3.14. An
   // explicitly selected interpreter wins over this, so a workspace that already
   // has one picked needs it re-picked once after the venv exists.
