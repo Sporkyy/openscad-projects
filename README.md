@@ -288,6 +288,16 @@ an accessory hanger strip. Example dimensions are ready to adjust to your screwd
 A flat square washer with a centred round through bore. Set the inner diameter, square side length,
 and thickness directly; the example dimensions are ready to adjust to your application.
 
+### Sterilite 20 qt drybox
+
+[Design plan and options](sterilite_20qt_drybox/README.md)
+
+Not yet modelled. Planning notes comparing impact-resistant rail layouts (corner Schedule 40 PVC
+pipes on the floor vs low-rail 1-inch wooden dowels on squat TPU shock blocks), enclosed desiccant
+cartridge placements (perforated inside-pipe cylinders, rib-keyed underside-of-lid shear pods,
+pull-out end-wall cassette, and floor tray/wedges), and a broadside-facing hygrometer clip for 20 qt
+Sterilite Gasket Boxes.
+
 ### Zip tie corner blocks and sleeves
 
 [![Zip tie corner blocks and sleeves preview](zip_tie_corner_blocks/zip_tie_corner_blocks.png)](zip_tie_corner_blocks/zip_tie_corner_blocks.stl)
