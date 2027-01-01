@@ -34,12 +34,15 @@ Four levels, chosen by how long a fact outlives the thing it describes.
 - **A `README.md` beside each part** carries the full treatment — measuring table, tuning guidance,
   print notes — and GitHub renders it when you browse into the directory. Every project has one.
 - **A top-level subject file** holds knowledge spanning parts that outlives any of them. There are
-  two so far. **[OPENGRID.md](OPENGRID.md)** covers the openGrid system — tile and snap thicknesses,
-  the full snap profile as a table, the openConnect slot, print-orientation rules, licensing across
-  a mixed-licence ecosystem, how to verify a reimplementation against the reference generator, and
-  the assumptions that looked right and were not. **[OPENSCAD.md](OPENSCAD.md)** covers launching
-  OpenSCAD on macOS — why a sandboxed launch crashes in Qt's startup, how to tell that from a
-  geometry failure, and what the build helper prints when it happens.
+  three so far. **[OPENGRID.md](OPENGRID.md)** covers the openGrid system — tile and snap
+  thicknesses, the full snap profile as a table, the openConnect slot, print-orientation rules,
+  licensing across a mixed-licence ecosystem, how to verify a reimplementation against the reference
+  generator, and the assumptions that looked right and were not.
+  **[WALLCONTROL.md](WALLCONTROL.md)** covers Wall Control slotted steel pegboard dimensions, the
+  clean-room two-row vertical hook profile, flat print-strength rules, and the licensing boundary
+  with NC-SA ecosystems. **[OPENSCAD.md](OPENSCAD.md)** covers launching OpenSCAD on macOS — why a
+  sandboxed launch crashes in Qt's startup, how to tell that from a geometry failure, and what the
+  build helper prints when it happens.
 - **`docs/` holds repository workflow and tooling guides** linked from [AGENTS.md](AGENTS.md):
   [rendering and formatting](docs/rendering.md), [overhangs and mesh checks](docs/overhangs.md),
   [design conventions](docs/design-conventions.md), [Python and Markdown tooling](docs/tooling.md),
@@ -315,6 +318,22 @@ pipes on the floor vs low-rail 1-inch wooden dowels on squat TPU shock blocks), 
 cartridge placements (perforated inside-pipe cylinders, rib-keyed underside-of-lid shear pods,
 pull-out end-wall cassette, and floor tray/wedges), and a broadside-facing hygrometer clip for 20 qt
 Sterilite Gasket Boxes.
+
+### Wall Control tape holder
+
+[![Wall Control tape holder left preview](wallcontrol_tape_holder/wallcontrol_tape_holder_left.png)](wallcontrol_tape_holder/wallcontrol_tape_holder_left.stl)
+[![Wall Control tape holder right preview](wallcontrol_tape_holder/wallcontrol_tape_holder_right.png)](wallcontrol_tape_holder/wallcontrol_tape_holder_right.stl)
+
+[Documentation](wallcontrol_tape_holder/README.md) ·
+[left STL](wallcontrol_tape_holder/wallcontrol_tape_holder_left.stl) ·
+[left source](wallcontrol_tape_holder/wallcontrol_tape_holder_left.scad) ·
+[right STL](wallcontrol_tape_holder/wallcontrol_tape_holder_right.stl) ·
+[right source](wallcontrol_tape_holder/wallcontrol_tape_holder_right.scad)
+
+A mirrored pair of monolithic Wall Control tape rack brackets built around a clean-room two-row
+vertical hook profile so hooks, braced truss, and dowel cradle print flat with no cross-layer
+T-joint and no supports. Blind captured sockets retain imperial wooden dowels without separate end
+caps, and switch to through-holes when reusing dowels with caps.
 
 ### Zip tie corner blocks and sleeves
 

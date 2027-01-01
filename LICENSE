@@ -61,3 +61,8 @@ Nothing here is derived from QuackWorks (https://github.com/AndyLevesque/
 QuackWorks), which is CC BY-NC-SA 4.0. Parts here are designed to sit alongside
 its Underware cable channels, which is use rather than derivation. See
 OPENGRID.md for why that distinction is worth keeping.
+
+The Wall Control mounts in wallcontrol_tape_holder/ are original clean-room
+CC BY 4.0 geometry built from physical 20-gauge steel panel dimensions and
+derive nothing from DDD Printable Wall Control System (CC BY-NC-SA 4.0) or its
+derivatives. See WALLCONTROL.md for the panel dimensions and licensing boundary.

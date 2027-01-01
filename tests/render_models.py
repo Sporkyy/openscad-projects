@@ -276,6 +276,39 @@ class RenderTests(unittest.TestCase):
             with self.subTest(case=name):
                 self.render("opengrid_cable_screw_clamp", stem=stem, **settings)
 
+    def test_wallcontrol_tape_holder(self):
+        left_log, _ = self.render(
+            "wallcontrol_tape_holder", stem="wallcontrol_tape_holder_left"
+        )
+        right_log, _ = self.render(
+            "wallcontrol_tape_holder", stem="wallcontrol_tape_holder_right"
+        )
+        for prefix in (
+            "Dowel bore:",
+            "Bracket:",
+            "Wall Control hooks:",
+            "Captured dowel cut length",
+        ):
+            left_lines = [line for line in left_log.splitlines() if prefix in line]
+            right_lines = [line for line in right_log.splitlines() if prefix in line]
+            self.assertEqual(len(left_lines), 1, left_log)
+            self.assertEqual(left_lines, right_lines)
+
+        cases = (
+            ("dowel_3_8_in", {"dowel_d": 9.7}),
+            ("dowel_5_8_in", {"dowel_d": 15.9}),
+            ("through_holes", {"captured_ends": "false"}),
+            ("solid_web", {"truss_cutout": "false"}),
+            ("square_edges", {"bed_chamfer": 0, "top_radius": 0}),
+        )
+        for name, settings in cases:
+            with self.subTest(case=name):
+                self.render(
+                    "wallcontrol_tape_holder",
+                    stem="wallcontrol_tape_holder_left",
+                    **settings,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -25,7 +25,8 @@ Detailed rules, commands, examples, and rationale live in `docs/` and top-level 
   Ruff, and Pyright.
 - [Documentation and licensing](docs/documentation-and-licensing.md): canonical sources, doc levels,
   dual licensing, and SPDX headers.
-- [openGrid notes](OPENGRID.md) and [OpenSCAD launch and troubleshooting](OPENSCAD.md).
+- [openGrid notes](OPENGRID.md), [Wall Control notes](WALLCONTROL.md), and
+  [OpenSCAD launch and troubleshooting](OPENSCAD.md).
 
 ## Formatting
 
