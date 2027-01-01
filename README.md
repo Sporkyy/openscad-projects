@@ -198,11 +198,16 @@ nothing cut into the standard profile.
 [![Exploded cable screw clamp preview](assets/opengrid-cable-screw-clamp.webp)](opengrid_cable_screw_clamp/README.md)
 
 [Documentation](opengrid_cable_screw_clamp/README.md) ·
+[Ring STL](opengrid_cable_screw_clamp/clamp_ring.stl) ·
+[Ring source](opengrid_cable_screw_clamp/clamp_ring.scad) ·
 [Fork STL](opengrid_cable_screw_clamp/clamp_fork.stl) ·
-[Snap STL](opengrid_cable_screw_clamp/clamp_snap.stl)
+[Fork source](opengrid_cable_screw_clamp/clamp_fork.scad) ·
+[Snap STL](opengrid_cable_screw_clamp/clamp_snap.stl) ·
+[Snap source](opengrid_cable_screw_clamp/clamp_snap.scad)
 
-A split-body prototype for the cable screw clamp. Both threaded posts stay on a sideways-printed
-fork that slides into a separately printed full openGrid snap and locks with an M3 screw.
+A self-contained three-part cable clamp for openGrid. A sideways-printed fork superglues via a
+centered rectangular tenon into the through-mortise of a thin-lip full openGrid snap, paired with a
+matched reversible ring nut carrying a 2-start 45° trapezoidal thread and finger flutes.
 
 ### openGrid magnet snaps
 

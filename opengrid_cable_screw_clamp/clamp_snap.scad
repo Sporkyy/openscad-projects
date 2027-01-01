@@ -1,35 +1,39 @@
 // SPDX-License-Identifier: CC-BY-4.0
 // SPDX-FileCopyrightText: 2026 Todd Sayre
-// SPDX-FileCopyrightText: openGrid snap profile — David D and mitufy, CC BY 4.0
+// SPDX-FileCopyrightText: openGrid snap profile: David D and mitufy, CC BY 4.0
 // Adapted from the adhesive snap in this repository, with attribution to
 // https://www.opengrid.world and https://github.com/mitufy/opengrid-projects
-// Modifications: gabled relief groove and a collar with a gabled dovetail socket
+// Modifications: gabled relief groove, thin pry collar, and centered
+// through-mortise for a glued clamp fork
 // Print collar face down, with the relief slots opening upward
 
 // MARK: Tuning
 
-// Fit of the fork's dovetail in the socket
-slide_clearance = 0.2; // mm, per side of the dovetail
-pilot_d = 2.6; // mm, for the M3 retaining screw in plastic
+// Slip fit of the fork's tenon in the through-mortise
+fit_clearance = 0.15; // mm, per side of the tenon
+// (Snug slip fit for cyanoacrylate superglue)
+
+// Pry collar over the tile face
+lip_thickness = 1.2; // mm, how far the collar stands proud of the tile
 
 // Edges
 lip_corner_radius = 1.5; // mm
-bed_chamfer = 0.4; // mm
+bed_chamfer = 0.4; // mm, 45 deg outer edge on the build plate
+mortise_lead_in = 0.5; // mm, 45 deg mouth bevel and glue relief
 
 /* [Hidden] */
 
 // MARK: Fork Interface
 
-// Matched fork shoe and retainer coordinates
-shoe_half_width = 3;
-shoe_depth = 2;
-shoe_end_x = 8;
-screw_x = 1.5;
+// Matched fork tenon dimensions
+tenon_width = 10.4;
+tenon_length = 12;
+tenon_depth = 6;
 
-// Collar at the tile face
-lip_thickness = 8.6;
+// Collar geometry and hidden-side mortise relief
 lip_overhang = 0.8;
 lip_bevel = 0.4;
+mortise_back_chamfer = 0.4;
 
 // MARK: openGrid Interface
 
@@ -53,7 +57,7 @@ nub_offset_to_front = 1.4; // Gap between the nub and the front face
 
 slot_length = 12.4; // Length of the relief slot that frees each arm
 slot_width = 0.6; // Radial width of the relief slot
-slot_wall = 0.7; // Material left outboard of the slot — this is the arm
+slot_wall = 0.7; // Material left outboard of the slot: this is the arm
 slot_offset_to_front = 0.6; // How far the slot stops short of the front face
 
 groove_length = 12.4; // Length of the shallow groove above each slot
@@ -97,12 +101,14 @@ lip_chamfer_half = sqrt(2) * lip_flat - lip_chamfer_face; // Half a corner face'
 // Clear gap to the same lip in the next cell
 neighbour_gap = grid_pitch - 2 * lip_flat;
 
-// Socket roof with an equal rise and run above the dovetail
-socket_half_throat = shoe_half_width + slide_clearance;
-socket_depth = shoe_depth + slide_clearance;
-socket_half_wide = socket_half_throat + socket_depth;
-socket_roof_z = socket_depth + socket_half_wide;
-pilot_land = lip_thickness + snap_thickness - socket_roof_z;
+// Centered through-mortise and solid wall inboard of the relief slots
+total_height = lip_thickness + snap_thickness;
+mortise_width = tenon_width + 2 * fit_clearance;
+mortise_length = tenon_length + 2 * fit_clearance;
+core_half = half_flat - slot_wall - slot_width;
+wall_x = core_half - mortise_width / 2;
+wall_y = core_half - mortise_length / 2;
+tenon_back_recess = total_height - tenon_depth;
 
 $fa = 1;
 $fs = 0.25;
@@ -111,29 +117,29 @@ nub_over_height = nub_tip_height - 2 * eps / tan(nub_face_angle);
 
 // MARK: Checks
 
-assert(slide_clearance > 0 && slide_clearance <= 0.5, "Keep the socket clearance within the pilot margin");
-assert(pilot_d >= 2.4 && pilot_d < 3, "Use a printed M3 pilot");
-assert(socket_roof_z < lip_thickness, "Socket roof rises into the snap body; thicken lip_thickness or reduce slide_clearance");
-assert(pilot_land >= 3, "Leave at least 3 mm of plastic above the socket for the screw");
-assert(socket_half_wide < half_flat - slot_wall - slot_width, "Socket reaches the snap arms");
-assert(shoe_end_x < half_flat - slot_wall - slot_width, "Blind end reaches the far snap arm");
+assert(fit_clearance >= 0 && fit_clearance <= 0.5, "Keep fit_clearance between 0 and 0.5 mm per side");
+assert(mortise_lead_in >= 0 && mortise_back_chamfer >= 0, "Mortise chamfers cannot be negative");
+assert(mortise_lead_in + mortise_back_chamfer < total_height - 2, "Mortise chamfers leave too little straight wall");
+assert(wall_x >= 2 && wall_y >= 2, "Mortise comes within 2 mm of the snap relief slots");
+assert(mortise_width / 2 + mortise_lead_in < core_half && mortise_length / 2 + mortise_lead_in < core_half, "Mortise mouth bevel reaches the snap relief slots");
+assert(tenon_back_recess >= 0.5, "Tenon sits too close to the back face of the snap");
 assert(lip_thickness > 0 && lip_overhang > 0, "Lip needs a positive thickness and overhang");
 assert(lip_bevel > 0 && lip_bevel < lip_overhang, "Pry bevel must be positive and stay outside the snap");
 assert(bed_chamfer >= 0, "bed_chamfer cannot be negative");
-assert(lip_bevel + bed_chamfer < lip_thickness, "Bevel and bed chamfer meet — thicken the lip or shrink them");
+assert(lip_bevel + bed_chamfer < lip_thickness, "Bevel and bed chamfer meet; thicken the lip or shrink them");
 assert(neighbour_gap >= 0.5, "Lip overhang would collide with a lip in the next cell");
 assert(lip_corner_radius >= 0 && lip_corner_radius * tan(22.5) <= lip_chamfer_half, "lip_corner_radius is larger than the lip's corner faces");
 
 // Ear underside is 45 deg only when its reach and taper agree
-assert(ear_taper == ear_reach, "Ear underside is no longer 45 deg — ear_height minus ear_tip_height must equal ear_reach");
+assert(ear_taper == ear_reach, "Ear underside is no longer 45 deg: ear_height minus ear_tip_height must equal ear_reach");
 assert(nub_face_angle <= 45, "Nub faces are past 45 deg from vertical");
 
 echo(str("Snap body: ", snap_across_flats, " mm across flats, ", snap_thickness, " mm thick"));
 echo(str("Lip: ", 2 * lip_flat, " mm across flats, ", lip_thickness, " mm proud of the tile"));
 echo(str("Gap to a lip in the next cell: ", neighbour_gap, " mm"));
 echo(str("Pry bevel: ", lip_bevel, " mm at 45 deg"));
-echo(str("Socket: ", 2 * socket_half_throat, " mm at the mouth, ", socket_roof_z, " mm to the roof"));
-echo(str("Pilot land: ", pilot_land, " mm"));
+echo(str("Through-mortise: ", mortise_width, " x ", mortise_length, " mm, ", total_height, " mm deep (", tenon_back_recess, " mm back recess)"));
+echo(str("Minimum wall to relief slots: ", min(wall_x, wall_y), " mm"));
 
 // MARK: Geometry
 
@@ -152,6 +158,14 @@ function octagon_points(f, c) =
       [v, -f],
       [f, -v]
     ];
+
+function rect_points(hx, hy) =
+  [
+    [hx, hy],
+    [-hx, hy],
+    [-hx, -hy],
+    [hx, -hy]
+  ];
 
 module octagon(f, c) {
   polygon(octagon_points(f, c));
@@ -285,18 +299,15 @@ module snap() {
   }
 }
 
-// Open end toward -x, keyed section through the collar and blind end inside the snap
-module socket() {
-  translate([-lip_flat - eps, 0, 0])
-    rotate([90, 0, 90])
-      linear_extrude(height = lip_flat + shoe_end_x + eps)
-        polygon([
-          [-socket_half_throat + eps, -eps],
-          [socket_half_throat - eps, -eps],
-          [socket_half_wide, socket_depth],
-          [0, socket_roof_z],
-          [-socket_half_wide, socket_depth],
-        ]);
+// Single lofted solid extending eps past both faces to prevent coplanar seams
+module mortise() {
+  hx = mortise_width / 2;
+  hy = mortise_length / 2;
+  bottom_outlines = mortise_lead_in > 0 ? [rect_points(hx + mortise_lead_in + eps, hy + mortise_lead_in + eps), rect_points(hx, hy)] : [rect_points(hx, hy)];
+  bottom_zs = mortise_lead_in > 0 ? [-eps, mortise_lead_in] : [-eps];
+  top_outlines = mortise_back_chamfer > 0 ? [rect_points(hx, hy), rect_points(hx + mortise_back_chamfer + eps, hy + mortise_back_chamfer + eps)] : [rect_points(hx, hy)];
+  top_zs = mortise_back_chamfer > 0 ? [total_height - mortise_back_chamfer, total_height + eps] : [total_height + eps];
+  stack(concat(bottom_outlines, top_outlines), concat(bottom_zs, top_zs));
 }
 
 difference() {
@@ -305,7 +316,5 @@ difference() {
     translate([0, 0, lip_thickness])
       snap();
   }
-  socket();
-  translate([screw_x, 0, socket_depth])
-    cylinder(d = pilot_d, h = lip_thickness + snap_thickness - socket_depth + eps, $fn = 48);
+  mortise();
 }

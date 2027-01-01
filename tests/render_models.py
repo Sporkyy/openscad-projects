@@ -256,6 +256,26 @@ class RenderTests(unittest.TestCase):
                 overhangs.past_limit(overhangs.group_facets(facets)[1]), []
             )
 
+    def test_opengrid_cable_screw_clamp(self):
+        self.render("opengrid_cable_screw_clamp", stem="clamp_snap")
+        fork_log, _ = self.render("opengrid_cable_screw_clamp", stem="clamp_fork")
+        ring_log, _ = self.render("opengrid_cable_screw_clamp", stem="clamp_ring")
+        self.assertIn("2-start (6 mm lead)", fork_log)
+        self.assertIn("2-start (6 mm lead)", ring_log)
+
+        cases = (
+            ("snap_no_lead_in", "clamp_snap", {"mortise_lead_in": 0}),
+            ("fork_narrow_gap", "clamp_fork", {"cable_gap": 6}),
+            (
+                "ring_smooth",
+                "clamp_ring",
+                {"grip_count": 0, "grip_depth": 0, "outer_chamfer": 0.6},
+            ),
+        )
+        for name, stem, settings in cases:
+            with self.subTest(case=name):
+                self.render("opengrid_cable_screw_clamp", stem=stem, **settings)
+
 
 if __name__ == "__main__":
     unittest.main()

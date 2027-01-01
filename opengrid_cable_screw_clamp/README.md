@@ -2,31 +2,38 @@
 
 # openGrid multipart cable screw clamp
 
-![Exploded view of the threaded fork and the dovetail socket on the snap](../assets/opengrid-cable-screw-clamp.webp)
+![Exploded view of the fluted ring nut, threaded fork, and through-mortise openGrid snap](../assets/opengrid-cable-screw-clamp.webp)
 
 | Part               | STL                   | OpenSCAD                  |
 | ------------------ | --------------------- | ------------------------- |
+| Fluted ring nut    | [STL](clamp_ring.stl) | [Source](clamp_ring.scad) |
 | Threaded fork      | [STL](clamp_fork.stl) | [Source](clamp_fork.scad) |
 | Full openGrid snap | [STL](clamp_snap.stl) | [Source](clamp_snap.scad) |
 
-The two posts share one printed saddle, so the ring nut follows a single interrupted thread. The
-fork's dovetail slides into the snap from the side. A blind end locates the fork, the flanks of the
-dovetail carry pull away from the board, and a recessed M3 screw keeps the fork from sliding back
-out. The collar sits on the face of the tile and leaves the standard snap arms free to flex.
+A self-contained three-part cable clamp for a
+[Full openGrid tile](../OPENGRID.md#full-snap-profile). The two threaded posts and saddle print
+sideways so layer lines run straight through the posts and into a centered rectangular tenon; the
+tenon superglues into a matching through-mortise inside the snap's solid core, well inboard of the
+four flexing arms. A thin beveled collar rests on the tile face so you can pry the snap back out
+without pulling on the glued fork.
+
+The fork and ring nut share a matched 2-start 45° trapezoidal thread with no external hardware and
+no external ring download. Because the thread has two starts, both split posts engage the ring at
+the same height simultaneously and tighten in half as many turns as a single-start nut.
 
 ## Assembly
 
-1. Slide the fork's dovetail into the open end of the snap socket until it stops.
-2. Fit an M3 × 16 mm flat-head screw through the floor of the cable slot into the snap's printed
-   pilot. Check that its head is at or below the cable seat and its tip is below the back of the
-   snap.
-3. Press the assembled snap into a [Full openGrid tile](../OPENGRID.md#full-snap-profile). Lay the
-   cable in the slot and start the ring nut by hand.
+1. Dry-fit the fork's tenon into the snap's through-mortise to confirm a snug slip fit before
+   opening the glue.
+2. Apply a small amount of cyanoacrylate superglue to the tenon faces and the flat saddle shoulder
+   around it, then seat the fork squarely into the snap's front face. Alternatively, seat the joint
+   dry and wick thin cyanoacrylate from the open back of the mortise.
+3. Wait for the glue to cure, press the assembled snap into a Full openGrid tile, lay the cable in
+   the slot, and start the ring nut by hand from either side.
 
-Use the existing ring nut from Tim's **Cable Clamp for OpenGrid / Underware**. This prototype's
-right-hand 2.5 mm thread is modeled independently from measurements of the original clamp and ring.
-Check the first printed pair by hand before printing a batch. The ring nut is supplied by the
-original project.
+The symmetric funnels on both ends of `clamp_ring` make it reversible, so there is no wrong side up
+when working blindly behind a desk. Because the through-mortise opens out the back face of the snap,
+trapped air cannot push the tenon back out of wet glue.
 
 ## Measure and tune
 
@@ -35,24 +42,43 @@ original project.
 | `cable_gap`   | Across the widest cable or bundle that has to pass between the posts  | 6 in    |
 | `post_length` | How much height the cable and the ring need together above the saddle | 6 in    |
 
-`thread_radial_clearance` takes material off the male thread crest. Increase it if the ring nut
-starts but binds. `slide_clearance` controls the fit along the dovetail. `pilot_d` sets the screw
-grip in the printed snap. Size it for the screw and material you use. `saddle_radius` rounds the
-corners at the bottom of the cable channel. `shoe_bed_chamfer` gives the dovetail heel room for
-first-layer squish.
+In `clamp_snap.scad`, `fit_clearance` controls the slip fit around the tenon; increase it if dry
+fitting binds or decrease it if the joint feels sloppy. `lip_thickness` sets how far the pry collar
+stands proud of the tile, `lip_corner_radius` rounds its outer corners, `bed_chamfer` relieves
+first-layer squish on the plate edge, and `mortise_lead_in` bevels the front mouth for easier
+insertion and glue relief.
+
+In `clamp_fork.scad`, `saddle_height` adjusts the base thickness beneath the cable, `saddle_radius`
+rounds the inside corners at the post roots, `tenon_corner_chamfer` relieves the tenon's bed edge
+and leaves narrow corner glue channels, and `tenon_tip_chamfer` eases insertion into the mortise.
+
+In `clamp_ring.scad`, `thread_clearance` adds radial play to the female thread; increase it in small
+steps if the ring starts but binds, or decrease it if the fit feels loose. `ring_height` sets the
+engaged thread length, `ring_od` stays under the openGrid pitch so neighboring cells stay clear,
+`grip_count` and `grip_depth` shape the rounded vertical finger flutes (set both to zero for a
+smooth ring), `inner_lead_in` opens both ends for easier thread starts, and `outer_chamfer` fades
+the flutes cleanly into circular bearing rims.
+
+Because the thread dimensions are shared across `clamp_fork.scad` and `clamp_ring.scad` inside their
+hidden interface sections, keep both files matched if you ever change the thread profile itself.
+Note that this matched 2-start 45° thread does not interchange with Tim's single-start 60° rings.
 
 ## Printing
 
-Print both pieces as exported, without supports. The snap goes collar-down so its relief slots open
-upward. Its dovetail socket has a 45° roof. The fork has a flat through both posts and the saddle,
-with the thread axis parallel to the build plate. That lets the layers run along the posts and
-preserves the thread on the sides. Its screw hole has a pointed roof so it can print crosswise. The
-steepest downward faces on both parts are 45° from vertical.
+Print all three pieces as exported, without supports; the steepest downward faces on every part stay
+at or under 45° from vertical.
 
-Prototype fit and load capacity are untested on physical prints. Try the dovetail, screw, ring nut,
-and a spare tile before making a batch.
+- `clamp_snap.stl` prints collar-down so its four relief slots and centered through-mortise open
+  upward without any bridged ceilings.
+- `clamp_fork.stl` prints sideways on a flat cut through the tenon, saddle, and both posts, keeping
+  the thread axis parallel to the build plate so layer lines run along the posts.
+- `clamp_ring.stl` prints upright with either chamfered rim on the plate.
+
+Check the first printed trio for tenon slip fit, ring thread feel, and tile retention before
+printing a batch. Physical fit, superglue bond life, and load capacity remain untested on the
+revised geometry.
 
 The snap adapts the [openGrid adhesive snap](../opengrid_adhesive_snap/README.md) from this
-repository. The full snap profile is from David D's openGrid and mitufy's CC BY 4.0 library. The
-profile retains the gabled relief groove and uses a collar with a gabled dovetail socket for the
-fork.
+repository. The full snap profile derives from David D's openGrid and mitufy's CC BY 4.0 library,
+retaining the gabled relief groove while adding a thin pry collar and a centered through-mortise for
+the glued fork.

@@ -28,7 +28,8 @@ DEFAULT_PREVIEW_ANGLES = (46, 25)
 # Tilt and azimuth in OpenSCAD camera coordinates. Keep matched variants in the
 # same view, and turn sided parts to show their working faces.
 PREVIEW_ANGLES = {
-    "clamp_snap": (62, 240),
+    "clamp_ring": (52, 25),
+    "clamp_snap": (52, 29),
     "foot_with_post": (60, 25),
     "openconnect_cable_saddle": (55, 300),
     "opengrid_adhesive_snap": (52, 29),
