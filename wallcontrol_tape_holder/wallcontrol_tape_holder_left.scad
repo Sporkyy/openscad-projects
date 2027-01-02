@@ -19,8 +19,8 @@
 
 // MARK: Dimensions
 
-// Measure the wooden dowel at its widest with calipers (1/2 in nominal is 12.7 mm)
-dowel_d = 12.7; // mm
+// Measure the wooden dowel at its widest with calipers (3/8 in nominal is 9.53 mm)
+dowel_d = 9.7; // mm
 dowel_count = 4; // Dowels along the curved cradle
 cradle_inner_d = 100; // mm, clear inside diameter for tape rolls
 captured_ends = true; // Blind sockets capture dowel ends with no separate end caps

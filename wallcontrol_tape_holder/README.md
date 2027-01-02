@@ -35,15 +35,17 @@ in sync when changing shared dimensions or tuning knobs, since each file stays s
 
 ### Standard imperial dowel sizing and stiffness
 
-Bending stiffness of a round dowel scales with the fourth power of its diameter ($d^4$), so stepping
-up one standard hardware-store size reduces sag dramatically:
+Bending stiffness of a round dowel scales with the fourth power of its diameter ($d^4$). Using
+`5/16 in` dowels as the baseline, stepping up to `3/8 in` already more than doubles stiffness, and
+`1/2 in` increases it more than sixfold:
 
-| Nominal (imperial) | Exact metric | Relative stiffness vs `3/8 in` |
-| ------------------ | ------------ | ------------------------------ |
-| `3/8 in`           | `9.53 mm`    | `1.0x`                         |
-| `1/2 in`           | `12.70 mm`   | `3.2x`                         |
-| `5/8 in`           | `15.88 mm`   | `7.7x`                         |
-| `3/4 in`           | `19.05 mm`   | `16.0x`                        |
+| Nominal (imperial) | Exact metric | Relative stiffness vs `5/16 in` |
+| ------------------ | ------------ | ------------------------------- |
+| `5/16 in`          | `7.94 mm`    | `1.0x`                          |
+| `3/8 in`           | `9.53 mm`    | `2.1x`                          |
+| `1/2 in`           | `12.70 mm`   | `6.6x`                          |
+| `5/8 in`           | `15.88 mm`   | `16.0x`                         |
+| `3/4 in`           | `19.05 mm`   | `33.2x`                         |
 
 Treat the metric column as a starting estimate when ordering dowels; always re-measure the actual
 stock with calipers before slicing, since hardwood dowels commonly vary by a few tenths of a

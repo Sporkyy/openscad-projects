@@ -295,7 +295,7 @@ class RenderTests(unittest.TestCase):
             self.assertEqual(left_lines, right_lines)
 
         cases = (
-            ("dowel_3_8_in", {"dowel_d": 9.7}),
+            ("dowel_1_2_in", {"dowel_d": 12.7}),
             ("dowel_5_8_in", {"dowel_d": 15.9}),
             ("through_holes", {"captured_ends": "false"}),
             ("solid_web", {"truss_cutout": "false"}),
