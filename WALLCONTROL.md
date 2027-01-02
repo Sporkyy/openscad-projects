@@ -55,7 +55,8 @@ against the steel, and drop it straight down `3.0 mm` until both catches seat.
 
 Kinematic collision checks across `23.5 mm` to `25.4 mm` slot heights and `1.2 mm` to `1.4 mm`
 painted steel thicknesses confirm a continuous tilt-in, swing-in, and drop-down path with no
-interference. Always verify your first test print on your own painted or galvanized panel and adjust
+interference. Slot fit has also been verified on a physical Wall Control board with a printed test
+bracket. Always verify your first test print on your own painted or galvanized panel and adjust
 `hook_thickness` or `panel_gap` in small steps if the blade binds or rocks.
 
 ## Printing and strength rules

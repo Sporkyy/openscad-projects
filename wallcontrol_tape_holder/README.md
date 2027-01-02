@@ -110,5 +110,6 @@ To mount the assembled rack:
 3. Lift slightly until the lower catches clear the lower slots, swing both brackets flat against the
    steel, and drop straight down until the catches seat.
 
-Physical panel fit, dowel retention, and loaded sag remain untested on printed hardware; test one
-bracket against your Wall Control board before printing a full pair.
+Wall Control slot fit has been verified on a printed test bracket; dowel retention and loaded sag
+remain to be checked on a full assembled pair. Test one bracket against your own panel before
+printing a batch if your finish thickness differs.
