@@ -42,8 +42,8 @@ PREVIEW_ANGLES = {
     "shelf_tube_coupler": (40, 26),
     "single_screwdriver_holder": (53, 154),
     "square_washer": (43, 18),
-    "wallcontrol_tape_holder_left": (46, 25),
-    "wallcontrol_tape_holder_right": (46, 335),
+    "wallcontrol_tape_holder_left": (46, 335),
+    "wallcontrol_tape_holder_right": (46, 25),
     "zip_tie_corner_block_sleeves": (55, 25),
     "zip_tie_corner_blocks": (63, 154),
 }

@@ -317,5 +317,4 @@ module bracket() {
   }
 }
 
-mirror([1, 0, 0])
-  bracket();
+bracket();
